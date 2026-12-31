@@ -74,6 +74,8 @@ def text():
                 t += ["", f"110 15 0.25 0.00 {name}", *rings(q)]
     t += ["", "130 Airport boundary", *rings(Polygon(site.PLATEAU.buffer(6).exterior), 2)]
     t.append("\n14 {:.8f} {:.8f} {} 0 Old tower".format(*geo.en2ll(*TOWER[:2]), TOWER[2]))
+    # the real unit is a pulsating single light, which X-Plane does not have; type 7 is a two-light PAPI on the left
+    t.append("21 {:.8f} {:.8f} 7 {:.2f} 3.00".format(*geo.en2ll(*layout.SLOPE), geo.RWY_HDG + 180))
     t.append("19 {:.8f} {:.8f} 1 Windsock".format(*geo.en2ll(*layout.CIRCLE)))
     nose = (geo.RWY_HDG - 90) % 360                      # noses towards the runway
     for i, (s, q) in enumerate(layout.STANDS, 1):

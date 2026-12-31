@@ -18,12 +18,14 @@ from shapely.ops import unary_union
 import site_plan as site
 from paint import Canvas, bridge, smooth
 from site_plan import HALF, centre
-from surfaces import Look, asphalt, concrete, dirt, pin
+from surfaces import GRAVEL, OLD, Look, asphalt, concrete, dirt, pin
 
 M = site.M["runway"]
 LANE, SLAB, FIRST = M["lane_width"], M["slab_length"], -35.6
 PX, PC, PG = .0203125, .0325, 1052 / 4096               # metres per pixel: runway, apron, ground
 WHITE, BLACK, YELLOW, OLDYELLOW = (208, 207, 200), (54, 54, 53), (196, 150, 46), (180, 148, 78)
+
+TWO = .88                                                # the real 22 is 18.3 m tall and touches the edge lines; drawn a little smaller on request
 
 # name: (first column, first row, width, height, metres per pixel) on an endless pixel grid
 SHEETS = {f"rwy_{i:02d}": (-1969 + i * 4096, -920, 4096, 2048, PX) for i in range(12)}
@@ -70,8 +72,9 @@ def markings():
         c0, c1 = centre(a), centre(a + st["length"])
         white.append(Polygon([(a, c0 - .16), (a + st["length"], c1 - .16), (a + st["length"], c1 + .16), (a, c0 + .16)]))
     white += [box(3.25, -.30, 16.1, 1.30).union(box(7.2, -4.8, 10.3, 3.0)).union(Polygon([(21.6, -1.0), (21.6, .55), (18.6, .55), (10.3, -3.55), (7.2, -4.8), (10.0, -4.8)]))]
-    for x in (-8.32, 2.65):                              # 22, read when landing the other way
-        white.append(affinity.affine_transform(two(x), [0, -1, -1, 0, 904.2, 0]))
+    q = TWO                                              # 22, read when landing the other way
+    for x in (.215 - q * 2.435 - q * 6.1, .215 + q * 2.435):
+        white.append(affinity.affine_transform(two(x, q * 6.1, q * 18.3), [0, -1, -1, 0, 904.2, 0]))
     for tip, d in ((-7.9, -1), (914.6, 1)):              # chevrons
         for t in (-7.8, -.85, 5.9):
             t += centre(tip) - centre(0)
@@ -328,7 +331,7 @@ def paving(c, L, F, name):
     old_edge = lambda k, d: .56 + .22 * smooth(np.abs(k.y), 11.0, 16.0)
     strip = box(-38.5, -site.SHOULDER, 956, site.SHOULDER)
     if name[0] in "rt" and c.y0 < 16:
-        asphalt(c, L, [strip], F, (124, 121, 113), old_edge, L.g, weak=.45, rough=.45, seams="edgecracks", wide=.5, rim=.5, mottle=(.10, .05), patch=.6)
+        asphalt(c, L, [strip], F, (124, 121, 113), old_edge, L.g, weak=.45, rough=.45, seams="edgecracks", wide=.5, rim=.5, mottle=(.10, .05), patch=.6, gain=OLD)
     if name in CORE:
         # the parking area: grey near the terminal and the road, sand towards its outer edges
         near = unary_union([LineString([(384, 200), (404, 214), (398, 230), (388, 239)]).buffer(1), site._road])
@@ -337,8 +340,9 @@ def paving(c, L, F, name):
             q = cv2.resize(np.minimum(cv2.distanceTransform((cv2.resize(m, (k.W // 8, k.H // 8), interpolation=cv2.INTER_AREA) > .5).astype(np.uint8), cv2.DIST_L2, 5), 1e3) * 8 * k.px, (k.W, k.H), interpolation=cv2.INTER_LINEAR)
             west = smooth(334 + (k.y - 170) * -.03 - k.x, -6, 14)
             return .10 + .34 * smooth(q, 1, 26) + .45 * west + .25 * smooth(k.y, 285, 300) * smooth(q, 3, 9)
-        asphalt(c, L, [site.LOT], F, (121, 119, 112), lot, L.g, weak=.5, rough=.55, wide=.7, rim=.5, mottle=(.17, .05), patch=.8, streak=0)
-        asphalt(c, L, [site.ROAD], F, (128, 126, 118), lambda k, d: .16 + .5 * np.exp(-np.maximum(d, 0) / .7), L.p, weak=.3, rough=.25, wide=.35)
+        # gravel and broken-up paving, then the paved drive with its net of cracks
+        asphalt(c, L, [site.LOT.difference(site.OVAL)], F, (121, 119, 112), lot, L.g, weak=.12, rough=.55, wide=.7, coarse=.8, rim=.5, mottle=(.17, .05), patch=.4, streak=0, gain=GRAVEL)
+        asphalt(c, L, [site.DRIVEWAY], F, (87, 86, 82), lambda k, d: .03 + .42 * np.exp(-np.maximum(d, 0) / .8), None, weak=.45, rough=.45, wide=.45, rim=.35, mottle=(.09, .05), patch=.7, streak=0, gain=1)
         asphalt(c, L, [site.DRIVE], F, (138, 136, 127), lambda k, d: .22, L.p, weak=.3, rough=.2, wide=.2)
     film = lambda k, d: np.full((k.H, k.W), -.06, np.float32)
     asphalt(c, L, [site.APRON, *site.CONNECT], F, L.p, film, L.p, weak=.22, rough=.16, wide=.16)
@@ -482,6 +486,25 @@ def patio(tmp, out, texconv, cc0):
     c.save("patio", tmp, out, texconv, nscale=1, wscale=2, alpha=False)
 
 
+def floor(tmp, out, texconv, cc0):
+    """Seamless worn concrete floor, 6.1 m square, with sawn joints every 3.05 m: the ground inside the hangar."""
+    n = 1024
+    c = Canvas(n, n, 0, 0, 6.1 / n, seed=11)
+    wrap = lambda cell, seed: sum(cv2.resize(np.pad(np.random.default_rng(seed * 9 + o).random((cell * 2 ** o,) * 2), 2, mode="wrap").astype(np.float32), None, fx=(q := n // (cell * 2 ** o)), fy=q, interpolation=cv2.INTER_CUBIC)[2 * q:2 * q + n, 2 * q:2 * q + n] * .5 ** o for o in range(3)) - .875
+    a, b, d = wrap(4, 1), wrap(16, 2), wrap(64, 3)
+    c.rgb[:] = np.array((104, 101, 95), np.float32) / 255
+    c.mul((1 + .16 * a + .10 * b + .06 * d).astype(np.float32))
+    c.mix((58, 54, 48), np.clip(wrap(8, 4) * 1.5 - .25, 0, .5))
+    u, v = np.meshgrid((np.arange(n) + .5) / n * 6.1, (np.arange(n) + .5) / n * 6.1)
+    e = np.minimum(np.abs((u + 1.525) % 3.05 - 1.525), np.abs((v + 1.525) % 3.05 - 1.525))
+    g = 1 - smooth(e, .003, .009)
+    c.mix((52, 49, 44), g * .8)
+    c.h[:] = -.003 * g + .0006 * d
+    c.gloss[:] = .30 - .1 * g + .04 * a
+    c.water[:], c.dirt[:] = .1, .03
+    c.save("floor", tmp, out, texconv, nscale=1, wscale=2, alpha=False)
+
+
 def pol(out, name, group, surface, decal, w, h, wrap=False):
     t = ["A", "850", "DRAPED_POLYGON", "", f"LAYER_GROUP {group}", f"{'TEXTURE' if wrap else 'TEXTURE_NOWRAP'} {name}.dds", f"TEXTURE_NORMAL 1.0 {name}_NML.png", f"WEATHER {name}_wm.png",
          "NORMAL_METALNESS", f"SCALE {w:g} {h:g}", f"SURFACE {surface}"]
@@ -491,13 +514,14 @@ def pol(out, name, group, surface, decal, w, h, wrap=False):
 
 CONC, ASPH = "lib/g10/decals/apt_concrete_1t.dcl", "lib/g10/decals/apt_asphalt_3.dcl"
 LAYERS = {"ground": ("shoulders -2", "dirt", "lib/g10/decals/dry_grass_and_stony_dirt_1.dcl"), "west": ("taxiways 1", "asphalt", ASPH), "east": ("taxiways 2", "asphalt", ASPH),
-          "hangar": ("taxiways 3", "asphalt", ASPH), "apron": ("taxiways 4", "asphalt", ASPH), "patio": ("taxiways 5", "concrete", None)}
+          "hangar": ("taxiways 3", "asphalt", ASPH), "apron": ("taxiways 4", "asphalt", ASPH), "patio": ("taxiways 5", "concrete", None), "floor": ("taxiways 5", "concrete", None)}
+TILES = {"patio": (patio, 3.05), "floor": (floor, 6.1)}  # small pictures that repeat
 
 
 def main(npz, cc0, tmp, out, texconv, *names):
     if not names:                                        # everything: four painters side by side
         g = [[], [], [], []]
-        for i, n in enumerate(["apron", "east", "west", "hangar", "ground", *(n for n in SHEETS if n[:3] == "rwy"), *(n for n in SHEETS if n[:3] == "twy"), "patio"]):
+        for i, n in enumerate(["apron", "east", "west", "hangar", "ground", *(n for n in SHEETS if n[:3] == "rwy"), *(n for n in SHEETS if n[:3] == "twy"), *TILES]):
             g[i % 4].append(n)
         jobs = [subprocess.Popen([sys.executable, "-B", __file__, npz, cc0, tmp, out, texconv, *n]) for n in g]
         sys.exit(max(j.wait() for j in jobs))
@@ -505,11 +529,12 @@ def main(npz, cc0, tmp, out, texconv, *names):
     out.mkdir(parents=True, exist_ok=True)
     Path(tmp).mkdir(parents=True, exist_ok=True)
     L, F = Look(npz, cc0), features()
-    for n in names or [*SHEETS, "patio"]:
+    for n in names or [*SHEETS, *TILES]:
         t = time.time()
-        if n == "patio":
-            patio(tmp, out, texconv, cc0)
-            pol(out, n, *LAYERS[n], 3.05, 3.05, wrap=True)
+        if n in TILES:
+            draw, size = TILES[n]
+            draw(tmp, out, texconv, cc0)
+            pol(out, n, *LAYERS[n], size, size, wrap=True)
         else:
             c = sheet(n, L, F)
             c.save(n, tmp, out, texconv)

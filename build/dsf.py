@@ -23,8 +23,9 @@ import site_plan as site
 ROOT = Path(__file__).parents[1]
 LIB = "lib/vegetation/trees/"
 # by measured height: library forest, lowest, highest
-SPECIES = [("coniferous/pine_big.for", 12, 40), ("coniferous/pine_medium.for", 9.5, 12), ("deciduous/shrubs_big.for", 6, 9.5),
-           ("deciduous/shrubs_medium.for", 3.1, 6), ("deciduous/shrubs_small.for", 1.5, 3.1)]
+# the island's shrubs are evergreen; the library's leafy shrubs turn orange in autumn and bare in winter, so these are the ones that never change
+SHRUB = "coniferous/shrubs_pines.for"
+SPECIES = [("coniferous/pine_big.for", 12, 40), ("coniferous/pine_medium.for", 9.5, 12), ("evergreen/brazil_nut_medium.for", 7, 9.5), (SHRUB, 1.5, 7)]
 CACTI = ["agave/agave_1_big.for", "agave/agave_2.for", "agave/yucca_1.for", "agave/agave_1_small.for"]
 PALM, PALMS = "palm/mexican_palm_big.for", [(97, -151), (100, -162), (102, -165), (102, -170), (63, -184), (47.5, -196), (112.5, -335.5)]
 SINGLE = 2 * 256 + 255                                  # forest parameter: one plant at every point
@@ -55,8 +56,12 @@ def sheets():
                 ccw = Polygon([a[:2] for a in p]).exterior.is_ccw
                 w.append(p if ccw == (sign > 0) else p[::-1])          # outline anticlockwise, holes clockwise
             out.append((f"ground/{name}.pol", 65535, w))
-    p = orient(Polygon([ll(*c) for c in site.PATIO.exterior.coords]))
-    out.append(("ground/patio.pol", round(geo.RWY_HDG), [list(p.exterior.coords)[:-1]]))
+    # tiles in the patio and under the terminal's roofs, concrete in the hangar: where the terrain rises above a floor, no soil shows
+    tiles = unary_union([Polygon([site.en(*c) for c in site.PATIO.exterior.coords]), *site.FLOORS["terminal"]]).simplify(.05)
+    for name, area, turn in (("patio", tiles, geo.RWY_HDG), ("floor", unary_union(site.FLOORS["hangar"]), 356)):
+        for q in getattr(area, "geoms", [area]):
+            p = orient(Polygon([geo.en2ll(*c)[::-1] for c in q.exterior.coords]))
+            out.append((f"ground/{name}.pol", round(turn), [list(p.exterior.coords)[:-1]]))
     return out
 
 
@@ -81,6 +86,9 @@ def plants():
         for f, a, b in SPECIES:
             if a <= h < b and not (cactus.contains(q) and h < 2.5):
                 g[f].append((e, n))
+                if f == SHRUB and h > 4.4:               # the library's shrubs end at 4.4 m: two of them fill the place of a bigger one
+                    a = e * 7 + n * 3
+                    g[f].append((e + 1.3 * np.cos(a), n + 1.3 * np.sin(a)))
     r = np.random.default_rng(5)
     for area in (site.OVAL, site.BED_S):                 # low cacti the lidar cannot tell from the ground
         x0, y0, x1, y1 = area.buffer(-1).bounds

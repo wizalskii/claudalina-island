@@ -38,4 +38,10 @@ These could not be measured or confirmed, so they are plausible guesses:
 - the height of the flagpole (about 16.4 m) and the utility pole
 - the positions of the runway edge lights and tie-down rings
 
-The FAA publishes a runway width of 75 ft. The concrete measures about 60 ft wide in lidar and aerial imagery, so the painted runway follows the measurement and the airport data follows the FAA.
+## Differences from the real airport
+
+- **Slope lights, RWY 22:** the real unit is a single pulsating light. X-Plane has no such light, so its own two-light PAPI stands in the same place, set to the same 3 degrees.
+- **Runway number 22:** the real one is 60 ft tall and touches the edge lines. It is drawn 12% smaller.
+- **Pavement:** painted darker than in aerial photos, because X-Plane's exposure turns the true colours almost white.
+- **Shrubs:** X-Plane's leafy shrubs change with the seasons and the island's do not, so low pines take their place.
+- **Runway width:** the FAA publishes 75 ft. The concrete measures about 60 ft wide in lidar and aerial imagery, so the painted runway follows the measurement and the airport data follows the FAA.

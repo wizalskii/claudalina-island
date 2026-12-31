@@ -5,6 +5,7 @@
 Writes WORKDIR/scene/<mesh>.json. Plants are drawn as plain green shapes, because the library trees cannot be opened here.
 """
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -21,7 +22,7 @@ ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "tests"))
 from test_dsf import parse  # noqa: E402
 
-LIFT = {"ground": .02, "twy": .03, "west": .04, "east": .045, "hangar": .05, "apron": .055, "patio": .06, "rwy": .07}
+LIFT = {"ground": .02, "twy": .03, "west": .04, "east": .045, "hangar": .05, "apron": .055, "patio": .06, "floor": .06, "rwy": .07}
 
 
 def flat(p):
@@ -74,7 +75,7 @@ def blob(e, n, z, h, r):
 def main(pack, tool, work, mesh):
     pack, out = Path(pack).resolve(), Path(work).resolve() / "scene"
     out.mkdir(parents=True, exist_ok=True)
-    txt = out / "decoded.txt"
+    txt = out / f"{mesh}_decoded.txt"
     subprocess.run([str(Path(tool).resolve()), "--dsf2text", str(pack / "Earth nav data/+30-120/+33-119.dsf"), str(txt)], check=True, capture_output=True)
     obj, pol = parse(txt.read_text())
     ter = Terrain(np.load(Path(work) / f"tin_{mesh}.npy"))
@@ -102,11 +103,12 @@ def main(pack, tool, work, mesh):
             uv = lambda v, K=K: np.c_[v, np.ones(len(v))] @ K
         else:
             h = np.radians(prm)
-            uv = lambda v, h=h: np.c_[v[:, 0] * np.cos(h) - v[:, 1] * np.sin(h), v[:, 0] * np.sin(h) + v[:, 1] * np.cos(h)] / 3.05
+            size = float(re.search(r"^SCALE\s+(\S+)", (pack / f).read_text(), re.M)[1])
+            uv = lambda v, h=h, size=size: np.c_[v[:, 0] * np.cos(h) - v[:, 1] * np.sin(h), v[:, 0] * np.sin(h) + v[:, 1] * np.cos(h)] / size
         add(f"{i:02d}_{name}", *ter.drape(q, uv, LIFT[name.split("_")[0]]), texture=str(pack / f).replace("\\", "/").replace(".pol", ".dds"),
             normal=str(pack / f).replace("\\", "/").replace(".pol", "_NML.png"), alpha=prm == 65535, clip=prm == 65535)
     V, T, n, count = [], [], 0, 0
-    H = {"pine_big": (15, 3.6), "pine_medium": (10.5, 2.8), "shrubs_big": (8, 3.2), "shrubs_medium": (4.6, 2), "shrubs_small": (2, 1.1), "mexican_palm_big": (14, 1.6)}
+    H = {"pine_big": (15, 3.6), "pine_medium": (10.5, 2.8), "brazil_nut_medium": (9, 3.2), "shrubs_pines": (2.8, 1.3), "mexican_palm_big": (14, 1.6)}
     for f, prm, ws in pol:
         if f.endswith(".for"):
             h, r = H.get(Path(f).stem, (1.0, .6))
@@ -123,7 +125,7 @@ def main(pack, tool, work, mesh):
         e, no = geo.ll2en(lat, lon)
         objects.append({"file": str(pack / f).replace("\\", "/"), "e": e, "n": no, "z": ter.z(e, no) + z, "hdg": hdg})
     for tag, extra in (("day", {"sun": [48, 215]}), ("late", {"sun": [16, 285]}), ("night", {"night": True})):
-        (out / f"{mesh}_{tag}.json").write_text(json.dumps({"objects": objects, "ground": ground, "size": [1500, 844], **extra}))
+        (out / f"{mesh}_{tag}.json").write_text(json.dumps({"objects": objects, "ground": ground, "size": [1500, 844], "xplane": tag != "night", **extra}))
     z = lambda e, no: ter.z(e, no)
     print(len(objects), "objects,", len(ground), "ground pieces,", count, "plants; terrain height at terminal %.1f, RWY 04 %.1f, RWY 22 %.1f" % (z(77, -203), z(*geo.R04), z(*geo.R22)))
 

@@ -12,13 +12,19 @@ import site_plan as site
 from paint import Canvas, cells, smooth
 
 
+# X-Plane exposes far brighter than a photo viewer: with the colours of the aerial photo, concrete and white paint both turn white.
+# These factors (on sRGB values) bring every surface to the reflectance of X-Plane's own worn pavement and of its terrain around the airport.
+SOIL = .905
+CONCRETE, ASPHALT, GRAVEL, OLD = np.array((.658, .664, .679), np.float32), .735, .75, .77
+
+
 class Look:
     """Colours of the aerial photo and grain of the CC0 materials."""
     SIZE = {"Ground079S": 3.4, "Ground103": 4.6, "Asphalt031": 2.6, "Gravel043": 2.8, "Concrete048": 3.0, "Concrete034": 5.0}
 
     def __init__(self, npz, cc0):
         d = np.load(npz)
-        self.g, self.p, self.lane = d["ground"].astype(np.float32) / 255, d["paving"].astype(np.float32) / 255, d["lane"]
+        self.g, self.p, self.lane = d["ground"].astype(np.float32) / 255 * SOIL, d["paving"].astype(np.float32) / 255, d["lane"]
         self.cc0, self.cache = Path(cc0), {}
 
     def map(self, c, img):
@@ -124,11 +130,11 @@ def dirt(c, L):
 
 
 # ---------------------------------------------------------------- asphalt
-def asphalt(c, L, polys, F, tone, cover, target, weak=.35, rough=.12, seams="seams", wide=.10, coarse=.35, rim=.9, mottle=(.10, .05), patch=1.0, streak=.020):
+def asphalt(c, L, polys, F, tone, cover, target, weak=.35, rough=.12, seams="seams", wide=.10, coarse=.35, rim=.9, mottle=(.10, .05), patch=1.0, streak=.020, gain=ASPHALT):
     """Old bituminous paving: worn stones, paving seams, crack nets, patches, and sand lying on it.
 
     tone: colour of the bare surface; cover: function(canvas, distance) giving the amount of sand;
-    target: colour map whose large-scale tones the result takes over (or None)."""
+    target: colour map whose large-scale tones the result takes over (or None); gain: brightness of the bare surface, sand keeps its own."""
     m0, d0 = edge(c, polys, rough, wide)
     cw = crop(c, m0 > .004)
     if cw is None:
@@ -178,6 +184,7 @@ def asphalt(c, L, polys, F, tone, cover, target, weak=.35, rough=.12, seams="sea
     k.h += .004 * cov
     if target is not None:
         pin(k.rgb, L.map(k, target), m, k.px)
+    k.mul(1 - (1 - gain) * (1 - .88 * cov))
     k.gloss[:] = np.clip(.235 + .02 * mid + .08 * seal - .13 * cov, .05, .6)
     k.refl[:] = .04
     k.water[:] = np.clip(.26 + .10 * big + .6 * crack, 0, 1)
@@ -263,6 +270,7 @@ def concrete(c, L, F, mask, aged):
         g = aged[w]
         k.mix((164, 153, 132), g * np.clip(.52 + .14 * k.noise(2.4, 5, 23), 0, 1))
         k.mix((88, 80, 67), (1 - smooth(cells(k, 2.1, 9), .004, .02)) * g * .6)
+    k.rgb *= CONCRETE
     lay(c, w, k, m)
     J2, C2 = np.zeros_like(mask), np.zeros_like(mask)
     J2[w], C2[w] = joint * m, cr * m

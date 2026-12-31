@@ -3,7 +3,8 @@
     blender -b --factory-startup -P build/preview.py -- SCENE.json OUTDIR "name:ex,ey,ez:tx,ty,tz:fov" ...
 
 SCENE.json: {"objects": [{"file", "e", "n", "z", "hdg"}], "ground": [{"npz", "texture", "normal", "alpha", "scale"}],
-             "sun": [elevation, azimuth], "night": false, "size": [w, h]}
+             "sun": [elevation, azimuth], "night": false, "size": [w, h], "xplane": true}
+"xplane" shows daylight as bright as the simulator does, see xplane() below.
 Back faces are drawn as holes, as in X-Plane. Eye and target are E, N, height.
 """
 import json
@@ -174,6 +175,30 @@ else:
     o = bpy.data.objects.new("sun", s)
     o.rotation_euler = Vector((math.sin(az) * math.cos(el), math.cos(az) * math.cos(el), math.sin(el))).to_track_quat("Z", "Y").to_euler()
     bpy.context.collection.objects.link(o)
+
+
+def xplane(exr, png):
+    """X-Plane's daylight exposure, measured by laying a screenshot of RWY 22 over the texture it shows (linear values, 1 - exp(-SEEN))."""
+    i = bpy.data.images.load(str(exr))
+    w, h = i.size
+    v = np.empty(w * h * 4, np.float32)
+    i.pixels.foreach_get(v)
+    v = 1 - np.exp(-np.interp(v * SC.get("gain", GAIN), REFLECTS, SEEN))
+    v = np.where(v < .0031308, v * 12.92, 1.055 * np.maximum(v, 1e-6) ** (1 / 2.4) - .055)
+    v[3::4] = 1
+    o = bpy.data.images.new("shown", w, h)
+    o.pixels.foreach_set(v.astype(np.float32))
+    o.filepath_raw, o.file_format = str(png), "PNG"
+    o.save()
+    Path(exr).unlink()
+
+
+GAIN = .72                                               # light reaching the camera from a sunlit surface, to its reflectance
+REFLECTS = (0, .146, .176, .232, .290, .367, .460, .572, 1)
+SEEN = (0, .81, 1.00, 1.27, 1.51, 1.77, 2.00, 2.22, 2.9)
+XP = SC.get("xplane", False)
+if XP:
+    S.render.image_settings.file_format = "OPEN_EXR"
 S.view_settings.view_transform = "AgX"
 S.view_settings.look = "AgX - Medium High Contrast"
 S.view_settings.exposure = SC.get("exposure", 0.0)
@@ -189,6 +214,8 @@ for v in A[2:]:
     e, t = Vector([float(q) for q in e.split(",")]), Vector([float(q) for q in t.split(",")])
     c.location, c.rotation_euler = e, (e - t).to_track_quat("Z", "Y").to_euler()
     S.camera = c
-    S.render.filepath = str(OUT / f"{nm}.png")
+    S.render.filepath = str(OUT / f"{nm}.{'exr' if XP else 'png'}")
     bpy.ops.render.render(write_still=True)
+    if XP:
+        xplane(OUT / f"{nm}.exr", OUT / f"{nm}.png")
     print("VIEW", nm, "%.0fs" % (time.time() - T0), flush=True)

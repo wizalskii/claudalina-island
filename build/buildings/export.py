@@ -15,8 +15,7 @@ import obj8
 
 LODS = {"terminal": (0, 260, 900, 7000), "tower": (0, 260, 900, 9000), "hangar": (0, 300, 1100, 9000)}
 ANCHORS = {"terminal": (77.0, -203.0), "tower": (77.0, -203.0), "hangar": (75.5, -311.5)}
-SMALL = {"fence": 350, "fence_end": 250, "rocks": 260, "marker": 3500, "edge_light": 500, "edge_light_amber": 500, "end_light": 500, "reil": 900,
-         "slope_unit": 1200, "picnic": 350, "tiedown": 120}
+SMALL = {"fence": 350, "fence_end": 250, "rocks": 260, "marker": 3500, "edge_light": 500, "end_light": 500, "picnic": 350, "tiedown": 120}
 NIGHT = 84                                              # nits of a fully white night texel (compose.py stores them 1.8 x brighter)
 
 
@@ -34,9 +33,6 @@ def lights(rows, anchor):
         elif kind == "bay":
             out += [f"LIGHT_PARAM spot_params_sp_pm {p} {c} 1 {w * 5:g} 0 -1 0 0.1"]
     return out
-
-
-SLOPE = ["ANIM_begin", "ANIM_trans 0 0.82 0.6 0 0.82 0.6 0 0 none", "ANIM_rotate 1 0 0 -3 -3 0 0 none", "LIGHT_NAMED VASI 0 0 0", "ANIM_end"]
 
 
 def save(path, tex, A, sel, lod, anchor, tail=()):
@@ -67,7 +63,7 @@ def main(name, work, out):
         lod = (0, SMALL[g]) if g in SMALL else (0, 250, 900, 6000)
         if g in ("marker",):
             lod = (0, 400, 1500, 4000)
-        save(out / f"{g}.obj", name, A, A["export"] & (A["grp"] == i), lod, at, SLOPE if g == "slope_unit" else ())
+        save(out / f"{g}.obj", name, A, A["export"] & (A["grp"] == i), lod, at)
 
 
 if __name__ == "__main__":

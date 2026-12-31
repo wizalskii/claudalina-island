@@ -14,8 +14,8 @@ from dsfread import DSF  # noqa: E402
 
 
 def library(xplane):
-    """Virtual paths of X-Plane's own library."""
-    out = set()
+    """Virtual paths of X-Plane's own library, and those whose picture changes with the seasons."""
+    out, seasons = set(), set()
     for f in glob.glob(f"{xplane}/Resources/default scenery/*/library.txt"):
         for ln in open(f, encoding="utf8", errors="replace"):
             p = ln.split()
@@ -23,18 +23,22 @@ def library(xplane):
                 k = 2 if "SEASON" in p[0] else 1
                 if len(p) > k:
                     out.add(p[k])
-    return out
+                    if k == 2:
+                        seasons.add(p[k])
+    return out, seasons
 
 
 def main(pack, xplane):
     pack, bad = Path(pack).resolve(), []
-    lib = library(xplane)
+    lib, seasons = library(xplane)
     d = DSF(pack / "Earth nav data/+30-120/+33-119.dsf")
     used, todo = set(), []
     for n in [*d.objects, *d.polygons]:
         if n.startswith("lib/"):
             if n not in lib:
                 bad.append(f"not in the default library: {n}")
+            if n in seasons:
+                bad.append(f"changes with the seasons, the island is evergreen: {n}")
         else:
             todo.append(pack / n)
     tris = flipped = 0

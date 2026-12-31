@@ -30,10 +30,11 @@ def sash(n=4):
                 q = (s0 + i * w + .07, s0 + (i + 1) * w - .07, a + j * h + .06, a + (j + 1) * h - .06)
                 c = [f.at(q[0], q[2], .012), f.at(q[1], q[2], .012), f.at(q[1], q[3], .012), f.at(q[0], q[3], .012)]
                 W, H = q[1] - q[0], q[3] - q[2]
-                k.face(c, "glass_grid", uv=[(0, 0), (W, 0), (W, H), (0, H)], lod=ALL, dens=1.0)
-                for x in np.linspace(q[0], q[1], 6):
+                # five by two panes; the thin bars are painted, because modelled ones break up into dots at a distance
+                k.face(c, "glass_grid", uv=[(0, 0), (1.35, 0), (1.35, .72), (0, .72)], lod=ALL, dens=2.0)
+                for x in (q[0], q[1]):
                     k.box(f.at(x, (q[2] + q[3]) / 2, .02), (.026, .022, H), f.rot(), "white_paint", trim="white", lod=NEAR, skip="YzZ")
-                for z in np.linspace(q[2], q[3], 3):
+                for z in (q[2], q[3]):
                     k.box(f.at((q[0] + q[1]) / 2, z, .022), (W, .022, .026), f.rot(), "white_paint", trim="white", lod=NEAR, skip="YxX")
     return fill
 

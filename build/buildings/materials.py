@@ -281,6 +281,9 @@ def glass(kind):
             r = g.white(g.m("FLOOR", g.m("DIVIDE", g.u, .27)), g.m("FLOOR", g.m("DIVIDE", g.v, .36)), 2.0)[0]
             c = g.mix(r, (.020, .026, .030), (.085, .10, .11))
             c = g.mix(g.ramp(g.noise(g.pos, 6, 5, .7), .5, .75, 0, .5), c, (.20, .185, .155))
+            off = lambda v, n: g.m("PINGPONG", v, n / 2)     # distance to the nearest pane edge
+            bar = g.m("MAXIMUM", g.m("LESS_THAN", off(g.u, .27), .015), g.m("LESS_THAN", off(g.v, .36), .015))
+            return g.mix(bar, c, (.66, .66, .64)), g.m("ADD", .055, g.m("MULTIPLY", bar, .45)), .08, em
         c = g.mix(g.ramp(g.noise(g.pos, 9, 5, .7), .55, .8, 0, .16), c, (.30, .28, .24))      # dust on the panes
         return c, .055, .11, em
     return f
@@ -530,7 +533,7 @@ RECIPES = {
     "glaze_red": glaze((.115, .022, .016)), "gable": lambda g: ribbed(g, True), "ribbed": ribbed, "door_sheet": door_sheet, "door_mark": lambda g: door_sheet(g, True), "roof_white": roof_white,
     "hangar_in": hangar_in, "slab": slab, "glass_bright": glass_bright, "shingle": shingle((.155, .098, .066), (.255, .170, .115), (.33, .25, .185)),
     "roof_tan": shingle((.20, .155, .115), (.29, .235, .18), (.36, .31, .25)), "siding": siding, "louvre": louvre, "roller": roller, "tank_green": tank_green,
-    "bare_wood": bare_wood, "stone_loose": stone_loose, "lens_clear": lens((.72, .78, .80)), "lens_amber": lens((.72, .30, .02)), "lens_red": lens((.55, .02, .015)),
+    "bare_wood": bare_wood, "stone_loose": stone_loose, "lens_clear": lens((.72, .78, .80)), "lens_amber": lens((.72, .30, .02)), "lens_red": lens((.55, .02, .015)), "lens_green": lens((.01, .34, .10)),
     "marker_yellow": paint((.60, .36, .025), .5), "planter": paint((.42, .115, .12), .7), "brass": paint((.55, .38, .12), .3, .75, .15),
     "foundation": concrete(), "concrete": concrete((.46, .44, .40), .35), "lamp": lamp,
 }

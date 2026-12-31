@@ -151,26 +151,20 @@ def build():
         k.face(q if s == 1 else q[::-1], "white_paint", dens=.6)
         k.face([(p[0] - .82, p[1] - .46 * s, -.6), (p[0] + .82, p[1] - .46 * s, -.6), (p[0] + .82, p[1] - .46 * s, .04), (p[0] - .82, p[1] - .46 * s, .04)][::s], "foundation", dens=.3)
         k.face([(p[0] + .82 * s, p[1] - .46, -.6), (p[0] + .82 * s, p[1] + .46, -.6), (p[0] + .82 * s, p[1] + .46, .04), (p[0] + .82 * s, p[1] - .46, .04)][::s], "foundation", dens=.3)
-    for name, lens in (("edge_light", "lens_clear"), ("edge_light_amber", "lens_amber"), ("end_light", "lens_red")):
+    for name in ("edge_light", "end_light"):
         p = prop(name)
         k.tube([(*p, -.15), (*p, .03)], .13, "concrete", 12, NEAR, dens=.8, caps=True)
         k.tube([(*p, .03), (*p, .26)], .025, "marker_yellow", 8, NEAR | MID, dens=.8)
         k.tube([(*p, .26), (*p, .32)], [.055, .065], "metal_dark", 10, NEAR | MID, dens=.8)
-        k.tube([(*p, .32), (*p, .37), (*p, .43), (*p, .455)], [.058, .062, .045, .012], lens, 10, NEAR | MID, dens=1.2)
-    p = prop("reil")
-    k.box((*p, .12), (.5, .5, .9), None, "concrete", skip="z", dens=.6)
-    k.tube([(*p, .5), (*p, .95)], .03, "marker_yellow", 8, NEAR | MID, dens=.6)
-    k.box((*p, 1.10), (.34, .34, .32), None, "marker_yellow", dens=.9)
-    k.face([(p[0] - .14, p[1] - .172, .97), (p[0] + .14, p[1] - .172, .97), (p[0] + .14, p[1] - .172, 1.23), (p[0] - .14, p[1] - .172, 1.23)], "lens_clear", dens=1.4)
-    p = prop("slope_unit")                               # the pulsating slope indicator: one box on legs
-    k.box((*p, -.25), (1.7, 1.7, .7), None, "concrete", skip="z", dens=.5)
-    for x in (-.42, .42):
-        for y in (-.38, .38):
-            k.box((p[0] + x, p[1] + y, .34), (.06, .06, .5), None, "marker_yellow", dens=.5, skip="zZ", lod=NEAR | MID)
-    k.box((*p, .82), (1.02, 1.05, .52), None, "marker_yellow", dens=1.0)
-    k.box((p[0], p[1] - .03, 1.10), (1.10, 1.18, .035), None, "marker_yellow", dens=.8)
-    k.box((p[0], p[1] - .535, .82), (.62, .05, .30), None, "metal_dark", skip="Y", dens=.8)
-    k.tube([(p[0], p[1] - .55, .82), (p[0], p[1] - .585, .82)], .10, "lens_clear", 14, NEAR | MID, dens=1.4, caps=True)
+        lens = [(.058, .32), (.062, .37), (.045, .43), (.012, .455)]
+        if name == "edge_light":
+            k.tube([(*p, z) for _, z in lens], [r for r, _ in lens], "lens_clear", 10, NEAR | MID, dens=1.2)
+            continue
+        c = [(math.cos(math.pi * i / 5), math.sin(math.pi * i / 5)) for i in range(11)]
+        for i in range(10):                              # green towards landing aircraft (south as modelled), red towards the runway
+            for (r0, z0), (r1, z1) in zip(lens, lens[1:]):
+                q = [(p[0] + r * x, p[1] + r * y, z) for (x, y), r, z in ((c[i], r0, z0), (c[i + 1], r0, z0), (c[i + 1], r1, z1), (c[i], r1, z1))]
+                k.face(q, "lens_red" if i < 5 else "lens_green", lod=NEAR | MID, dens=1.2)
     p = prop("picnic")
     k.box((*p, .74), (1.8, .76, .05), None, "wood", trim="wood")
     for y in (-.68, .68):
