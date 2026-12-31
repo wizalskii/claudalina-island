@@ -28,6 +28,6 @@ No other add-ons or libraries are needed.
 
 ## Licence
 
-No licence has been chosen yet, so all rights are reserved for now. Sources and third-party material are listed in [CREDITS.md](CREDITS.md).
+No lisense has been chosen yet, so all rights are reserved for now. Sources and third-party material are listed in [CREDITS.md](CREDITS.md).
 
 This is a fan-made project. It is not affiliated with or endorsed by the Catalina Island Conservancy, the airport, or Laminar Research.
