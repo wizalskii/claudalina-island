@@ -17,6 +17,7 @@ _MARKERS = [(75.9, 202.4), (84.2, 202.8), (90.6, 201.0), (95.6, 196.1), (98.9, 1
 STANDS = [(352, 134), (366, 134), (381, 133), (395, 134), (405, 133), (420, 134), (438, 139),
           (350, 168), (364, 169), (380, 169), (394, 170), (407, 171), (421, 170), (434, 169)]      # (s, t), noses towards the runway
 SLOPE = (273.6, 163.4)                                  # slope lights left of RWY 22: in apt.dat, drawn by X-Plane
+SIGNS = [(606.6, -27.3, 2, 1), (301.6, -27.0, 1, 2)]    # distance signs, in apt.dat: s and t from lidar, number for RWY 22 traffic, for RWY 04
 _RAMP = [[(372.6, 179.6), (331.4, 176.4)], [(403.5, 180.8), (436, 181.2)]]          # post and rail fence between the ramp and the car park
 _FENCE = [(388, 237), (381, 243), (377.5, 252), (376, 262), (378, 280), (380, 295)]
 # Runway lights by FAA AC 150/5340-30, 2.1.2 (the real runway has none left to copy): 2 to 10 ft off the pavement, which holds here for

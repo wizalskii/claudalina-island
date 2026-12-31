@@ -76,6 +76,8 @@ def text():
     t.append("\n14 {:.8f} {:.8f} {} 0 Old tower".format(*geo.en2ll(*TOWER[:2]), TOWER[2]))
     # the real unit is a pulsating single light, which X-Plane does not have; type 7 is a two-light PAPI on the left
     t.append("21 {:.8f} {:.8f} 7 {:.2f} 3.00".format(*geo.en2ll(*layout.SLOPE), geo.RWY_HDG + 180))
+    for s, q, front, back in layout.SIGNS:               # X-Plane's own large distance signs; the front is read when landing on 22
+        t.append("20 {:.8f} {:.8f} {:.2f} 0 4 {{@B}}{}{{@@}}{}".format(*geo.en2ll(*site.en(s, q)), geo.RWY_HDG + 180, front, back))
     t.append("19 {:.8f} {:.8f} 1 Windsock".format(*geo.en2ll(*layout.CIRCLE)))
     nose = (geo.RWY_HDG - 90) % 360                      # noses towards the runway
     for i, (s, q) in enumerate(layout.STANDS, 1):

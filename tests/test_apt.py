@@ -1,4 +1,5 @@
 """Compare the finished apt.dat with the figures the FAA publishes, using only the file itself."""
+import math
 import re
 import sys
 from pathlib import Path
@@ -42,6 +43,14 @@ def main(pack):
     ok(p[3] == "7" and p[5] == "3.00" and len(p) == 6, "slope lights: type or angle")
     ok(abs((float(p[4]) - (TRUE + 180) + 180) % 360 - 180) < .5, f"slope lights face {p[4]}")
     ok(-15 < turn < -4 and 100 < d < 250, f"slope lights at {d:.0f} m, {turn:.1f} degrees")
+    signs = by(20)                                        # distance signs: right of traffic landing on 22, 50 ft or more off the runway
+    ok(len(signs) == 2 and all(x[5] == "4" for x in signs), "two large distance signs")
+    for x in signs:
+        to, _, d = g.inv(ends["04"][1], ends["04"][0], float(x[2]), float(x[1]))
+        along, side = d * math.cos(math.radians(to - TRUE)), d * math.sin(math.radians(to - TRUE))
+        want = "{@B}%d{@@}%d" % (round(along / 304.8), round((914.4 - along) / 304.8))
+        ok(x[6] == want and abs(along - 304.8 * round(along / 304.8)) < 15.3, f"distance sign {x[6]} at {along / .3048:.0f} ft, expected {want}")
+        ok(-34.3 < side < -26.6 and abs((float(x[3]) - (TRUE + 180) + 180) % 360 - 180) < .5, f"distance sign {side:.1f} m to the side, facing {x[3]}")
     ok({(x[1], x[2]) for x in by(1101)} == {("04", "left"), ("22", "right")}, "traffic pattern")
     # polygons: closed, simple, outlines anticlockwise and holes clockwise
     poly, cur, kind = [], [], None

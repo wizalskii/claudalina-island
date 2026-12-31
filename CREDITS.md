@@ -42,6 +42,7 @@ These could not be measured or confirmed, so they are plausible guesses:
 
 - **Slope lights, RWY 22:** the real unit is a single pulsating light. X-Plane has no such light, so its own two-light PAPI stands in the same place, set to the same 3 degrees.
 - **Runway lights:** the FAA lists the real ones as out of service, and a 2026 landing video shows none beside the runway. The lit ones here follow the standard layout in [FAA AC 150/5340-30](https://transportation.ky.gov/Aviation/Documents/150-5340-30A-Pt1.pdf): white pairs every 200 ft, 9 ft off the concrete, and three green and red lights on each side of both runway ends.
+- **Distance signs:** they stand where the lidar shows them. The numbers for runway 04 traffic are assumed, because no source shows that side.
 - **Runway number 22:** the real one is 60 ft tall and touches the edge lines. It is drawn 12% smaller.
 - **Pavement:** painted darker than in aerial photos, because X-Plane's exposure turns the true colours almost white.
 - **Shrubs:** X-Plane's leafy shrubs change with the seasons and the island's do not, so low pines take their place.
