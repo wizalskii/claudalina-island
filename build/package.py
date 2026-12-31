@@ -21,7 +21,7 @@ X-Plane adds it to scenery_packs.ini by itself. No other add-ons are needed.
 GOOD TO KNOW
 - The pack does not change the terrain. X-Plane's default terrain puts this airport 60 to 90 ft too low.
   A satellite or custom mesh for the area gives a much better slope.
-- The runway edge lights are dark on purpose: the real ones are out of service.
+- The real runway has no working edge lights. The ones here follow the FAA's standard layout.
 - For flight simulation only. Not for real-world navigation.
 
 Sources and estimated details are listed in CREDITS.md. All rights reserved until a licence is chosen.

@@ -16,6 +16,8 @@ import obj8
 LODS = {"terminal": (0, 260, 900, 7000), "tower": (0, 260, 900, 9000), "hangar": (0, 300, 1100, 9000)}
 ANCHORS = {"terminal": (77.0, -203.0), "tower": (77.0, -203.0), "hangar": (75.5, -311.5)}
 SMALL = {"fence": 350, "fence_end": 250, "rocks": 260, "marker": 3500, "edge_light": 500, "end_light": 500, "picnic": 350, "tiedown": 120}
+# X-Plane's own medium-intensity runway lights, in the lens (0.39 m up); "front" is south as modelled, "_rev" is north
+RUNWAY = {"edge_light": ["LIGHT_NAMED edge_mirl_omni_w 0 0.39 0"], "end_light": ["LIGHT_NAMED thresh_mirl_g 0 0.39 0", "LIGHT_NAMED thresh_mirl_r_rev 0 0.39 0"]}
 NIGHT = 84                                              # nits of a fully white night texel (compose.py stores them 1.8 x brighter)
 
 
@@ -35,7 +37,7 @@ def lights(rows, anchor):
     return out
 
 
-def save(path, tex, A, sel, lod, anchor, tail=()):
+def save(path, tex, A, sel, lod, anchor, tail=(), beyond=0):
     o = np.array([anchor[0], anchor[1], 0.0])
     parts = []
     for i, bit in enumerate((1, 2, 4)):
@@ -45,7 +47,7 @@ def save(path, tex, A, sel, lod, anchor, tail=()):
         if m.any():
             parts.append((lod[i], lod[i + 1], A["pos"][m] - o, A["nrm"][m], A["auv"][m]))
     head = [f"TEXTURE {tex}.dds", f"TEXTURE_LIT {tex}_LIT.dds", f"TEXTURE_NORMAL {tex}_NML.png", "NORMAL_METALNESS", "GLOBAL_specular 1.0", f"GLOBAL_luminance {NIGHT}"]
-    v, t = obj8.write(path, parts, head, tail)
+    v, t = obj8.write(path, parts, head, tail, beyond)
     print(f"{path.name}: {v} vertices, {t} triangles, lods {[(int(a), int(b), len(p)) for a, b, p, _, _ in parts]}, lights {sum('LIGHT_' in x for x in tail)}, {path.stat().st_size // 1024} KB")
 
 
@@ -63,7 +65,7 @@ def main(name, work, out):
         lod = (0, SMALL[g]) if g in SMALL else (0, 250, 900, 6000)
         if g in ("marker",):
             lod = (0, 400, 1500, 4000)
-        save(out / f"{g}.obj", name, A, A["export"] & (A["grp"] == i), lod, at)
+        save(out / f"{g}.obj", name, A, A["export"] & (A["grp"] == i), lod, at, RUNWAY.get(g, ()), 50000 if g in RUNWAY else 0)
 
 
 if __name__ == "__main__":

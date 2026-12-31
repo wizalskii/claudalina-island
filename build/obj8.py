@@ -2,8 +2,9 @@
 import numpy as np
 
 
-def write(path, lods, head, tail=()):
-    """lods: [(near, far, pos (n,3,3), nrm (n,3,3), uv (n,3,2)), ...] in the modelling frame (x east, y north, z up)."""
+def write(path, lods, head, tail=(), beyond=0):
+    """lods: [(near, far, pos (n,3,3), nrm (n,3,3), uv (n,3,2)), ...] in the modelling frame (x east, y north, z up).
+    beyond: the lights in tail stay visible this far, long after the model itself is gone."""
     vt, idx, spans, seen_n = [], [], [], 0
     for near, far, pos, nrm, uv in lods:
         # modelling frame -> X-Plane, and counter-clockwise -> clockwise
@@ -30,11 +31,13 @@ def write(path, lods, head, tail=()):
         f.write("\n".join("IDX10 " + " ".join(map(str, r)) for r in idx[:k].reshape(-1, 10)) + "\n")
         f.write("\n".join(f"IDX {i}" for i in idx[k:]) + "\n\n")
         for near, far, a, n in spans:
-            if len(spans) > 1:
+            if len(spans) > 1 or beyond:
                 f.write(f"ATTR_LOD {near:g} {far:g}\n")
             f.write(f"TRIS {a} {n}\n")
             if near == 0 and tail:
                 f.write("\n".join(tail) + "\n")
+        if beyond:
+            f.write(f"ATTR_LOD {spans[-1][1]:g} {beyond:g}\n" + "\n".join(tail) + "\n")
     return len(vt), len(idx) // 3
 
 

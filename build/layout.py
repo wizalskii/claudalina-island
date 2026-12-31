@@ -19,7 +19,9 @@ STANDS = [(352, 134), (366, 134), (381, 133), (395, 134), (405, 133), (420, 134)
 SLOPE = (273.6, 163.4)                                  # slope lights left of RWY 22: in apt.dat, drawn by X-Plane
 _RAMP = [[(372.6, 179.6), (331.4, 176.4)], [(403.5, 180.8), (436, 181.2)]]          # post and rail fence between the ramp and the car park
 _FENCE = [(388, 237), (381, 243), (377.5, 252), (376, 262), (378, 280), (380, 295)]
-LIGHTS = 14.0                                           # runway lights stand this far from the painted centre line (estimated)
+# Runway lights by FAA AC 150/5340-30, 2.1.2 (the real runway has none left to copy): 2 to 10 ft off the pavement, which holds here for
+# the 60 ft of concrete and for the published 75 ft; end lights 3 ft beyond the runway, outside the paved overruns, 10 ft apart.
+LIGHTS, ENDS, STEP = 12.1, (-.9, 915.23), 3.048
 
 
 def _along(path, step):
@@ -45,14 +47,11 @@ def objects():
         o += [("fence", e, n, b - 90, 0) for e, n, b in _along(f, 2.4)]
         o.append(("fence_end", *f[-1], 0, 0))
     o += [("rocks", e, n, b - 90, 0) for e, n, b in _along([site.en(*p) for p in site.OVAL.exterior.coords], 2.2)]
-    for i in range(16):                                 # runway edge lights every 200 ft; the real ones are out of service
-        s = i * 914.33 / 15
-        for side in (-1, 1):
-            if side > 0 and any(a - 3 < s < b + 3 for a, b in ((271.5, 293), (492, 513.5))):
-                continue                                # concrete turn-offs
-            o.append(("edge_light", *site.en(s, site.centre(s) + side * LIGHTS), RWY_HDG, 0))
-    for s, turn in ((-2.0, 0), (916.3, 180)):           # green side towards landing aircraft
-        o += [("end_light", *site.en(s, site.centre(s) + t), RWY_HDG + turn, 0) for t in (-14, -12, -10.2, 10.2, 12, 14)]
+    for i in range(1, 15):                              # edge lights in pairs every 200 ft, clear of both turn-offs
+        s = ENDS[0] + i * (ENDS[1] - ENDS[0]) / 15
+        o += [("edge_light", *site.en(s, site.centre(s) + side * LIGHTS), RWY_HDG, 0) for side in (-1, 1)]
+    for s, turn in zip(ENDS, (0, 180)):                 # green side towards landing aircraft
+        o += [("end_light", *site.en(s, site.centre(s) + side * (LIGHTS + k * STEP)), RWY_HDG + turn, 0) for side in (-1, 1) for k in range(3)]
     for s, t in STANDS:                                 # two wing rings and a tail ring
         o += [("tiedown", *site.en(s + a, t + b), RWY_HDG, 0) for a, b in ((-3, 0), (3, 0), (0, 5))]
     o.append(("picnic", -240.98, 232.37, 38, 0))

@@ -112,6 +112,29 @@ def mesh(name, pos, tri, uv, nrm=None, mat=None):
     return me
 
 
+# X-Plane's named runway lights as small glowing half or full spheres, enlarged with distance so that they stay visible
+NAMED = {"edge_mirl_omni_w": ((1, .80, .55), 0), "thresh_mirl_g": ((.08, 1, .35), -1), "thresh_mirl_r_rev": ((1, .04, .02), 1)}
+EYE = [float(q) for q in A[2].split(":")[1].split(",")] if len(A) > 2 else (0, 0, 0)
+
+
+def bulb(w, b, o):
+    (color, side), (x, y, z) = NAMED[w[1]], map(float, w[2:5])
+    r = max(.05, .0011 * math.dist(EYE, (o["e"], o["n"], o["z"])))
+    m = bpy.data.materials.get(w[1]) or bpy.data.materials.new(w[1])
+    m.use_nodes = True
+    s = m.node_tree.nodes["Principled BSDF"]
+    s.inputs["Base Color"].default_value, s.inputs["Emission Color"].default_value, s.inputs["Emission Strength"].default_value = (0, 0, 0, 1), (*color, 1), 9
+    u, v = np.meshgrid(np.linspace(0, math.pi if side else 2 * math.pi, 9), np.linspace(-math.pi / 2, math.pi / 2, 7), indexing="ij")
+    p = np.stack([r * np.cos(v) * np.cos(u), r * np.cos(v) * np.sin(u) * (side or 1), r * np.sin(v)], -1).reshape(-1, 3) + (x, -z, y)
+    q = [(i * 7 + j, i * 7 + 7 + j, i * 7 + 8 + j, i * 7 + 1 + j) for i in range(8) for j in range(6)]
+    me = bpy.data.meshes.new("bulb")
+    me.from_pydata(p.tolist(), [], q)
+    me.materials.append(m)
+    k = bpy.data.objects.new("bulb", me)
+    k.location, k.rotation_euler = b.location, b.rotation_euler
+    bpy.context.collection.objects.link(k)
+
+
 cache, mats = {}, {}
 for o in SC["objects"]:
     f = Path(o["file"])
@@ -131,6 +154,8 @@ for o in SC["objects"]:
     b.rotation_euler = (0, 0, -math.radians(o.get("hdg", 0)))
     bpy.context.collection.objects.link(b)
     if NIGHT:
+        for w in {tuple(w) for w in other if w[0] == "LIGHT_NAMED"}:
+            bulb(w, b, o)
         for w in other:
             if w[0] == "LIGHT_PARAM" and "_sp" in w[1]:
                 x, y, z, r, g, bb, a, cd, dx, dy, dz, wd = map(float, w[2:14])
