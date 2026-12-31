@@ -12,7 +12,7 @@ import site_plan as site
 from paint import Canvas, cells, smooth
 
 
-# X-Plane exposes far brighter than a photo viewer: with the colours of the aerial photo, concrete and white paint both turn white.
+# X-Plane exposes far brighter than a photo viewer: with the colors of the aerial photo, concrete and white paint both turn white.
 # These factors (on sRGB values) bring every surface to the reflectance of X-Plane's own worn pavement and of its terrain around the airport.
 SOIL = .905
 CONCRETE, ASPHALT, GRAVEL, OLD = np.array((.658, .664, .679), np.float32), .735, .75, .77
@@ -47,7 +47,7 @@ class Look:
             q = max(3, n // 9)
             low = cv2.GaussianBlur(np.pad(a, ((3 * q, 3 * q), (3 * q, 3 * q), (0, 0)), "wrap"), (0, 0), q)[3 * q:-3 * q, 3 * q:-3 * q]
             a = np.clip(a / np.maximum(low, .02), .35, 2.4)
-            self.cache[key] = a if name == "Ground079S" else a.mean(2, keepdims=True)      # only soil keeps coloured grains
+            self.cache[key] = a if name == "Ground079S" else a.mean(2, keepdims=True)      # only soil keeps colored grains
         d = self.cache[key]
         m, n = d.shape[:2]
         r = np.random.default_rng(seed * 101 + 7)
@@ -85,7 +85,7 @@ def lay(c, w, k, m):
 
 
 def pin(rgb, target, m, px, size=3.5, strength=.85):
-    """Give a painted surface the large-scale colour of the aerial photo without touching its detail."""
+    """Give a painted surface the large-scale color of the aerial photo without touching its detail."""
     f = max(1, int(size / px / 8))
     s = (max(1, rgb.shape[1] // f), max(1, rgb.shape[0] // f))
     w = cv2.resize(m, s, interpolation=cv2.INTER_AREA)[..., None] + 1e-4
@@ -94,8 +94,17 @@ def pin(rgb, target, m, px, size=3.5, strength=.85):
     rgb *= cv2.resize(k, (rgb.shape[1], rgb.shape[0]), interpolation=cv2.INTER_LINEAR)
 
 
-def edge(c, polys, rough=.12, wide=.10, seed=30):
-    """Ragged mask of polygons, plus the distance to the edge from inside, in metres."""
+def distance(c, poly):
+    """Signed distance to the outline (inside is positive), in meters."""
+    f = 4
+    k = Canvas(c.W // f, c.H // f, c.x0, c.y0, c.px * f)
+    b = (k.area(poly) > .5).astype(np.uint8)
+    d = (cv2.distanceTransform(np.pad(b, 1, mode="edge"), cv2.DIST_L2, 5) - cv2.distanceTransform(np.pad(1 - b, 1, mode="edge"), cv2.DIST_L2, 5))[1:-1, 1:-1]
+    return cv2.resize(np.clip(d * f * c.px, -999, 999), (c.W, c.H), interpolation=cv2.INTER_CUBIC)     # clipped: there may be no edge at all
+
+
+def edge(c, polys, rough=.12, wide=.10, seed=30, clean=False):
+    """Mask of polygons, plus the distance to the edge from inside, in meters. A clean edge wanders a little; any other crumbles."""
     a = c.area(polys)
     b = (a > .5).astype(np.uint8)
     if not b.any():
@@ -104,25 +113,26 @@ def edge(c, polys, rough=.12, wide=.10, seed=30):
     s = cv2.resize(b, (c.W // f, c.H // f), interpolation=cv2.INTER_NEAREST)
     d = (cv2.distanceTransform(s, cv2.DIST_L2, 5) - cv2.distanceTransform(1 - s, cv2.DIST_L2, 5)) * f * c.px
     d = cv2.resize(d, (c.W, c.H), interpolation=cv2.INTER_LINEAR)
-    d = d + rough * (c.noise(1.1, 5, seed) + .5 * c.noise(.14, 3, seed + 1))
+    d = d + rough * (c.noise(2.6, 2, seed) + .22 * c.noise(.2, 3, seed + 1) if clean else c.noise(1.1, 5, seed) + .5 * c.noise(.14, 3, seed + 1))
     return smooth(d, -wide / 2, wide / 2).astype(np.float32), d
 
 
 # ---------------------------------------------------------------- soil
 def dirt(c, L):
-    """Dry, stony, tan soil; thin dead grass grows where the aerial photo is yellow."""
+    """Dry, graded, tan soil, packed smooth beside the pavement; thin dead grass grows where the aerial photo is yellow."""
     base = L.map(c, L.g)
     n1, n2, n3 = c.noise(2.6, 5, 61), c.noise(.35, 4, 62), c.noise(.9, 4, 63, sx=1.6)
     q = smooth(n1, -.7, .9)[..., None]
-    d = L.grain(c, "Ground079S", 1) * q + L.grain(c, "Ground103", 2) * (1 - q)
-    c.rgb[:] = base * d * (1 + .035 * n2 + .03 * n3)[..., None]
+    packed = np.exp(-np.maximum(-distance(c, site.PAVED), 0) / 1.3)
+    d = np.maximum(L.grain(c, "Ground079S", 1) * q + L.grain(c, "Ground103", 2) * (1 - q), .05) ** (.80 - .30 * packed)[..., None]
+    c.rgb[:] = base * d * (1 + .022 * n2 + .025 * n3)[..., None]
     yellow = np.clip((base[..., 0] + base[..., 1]) / 2 / base[..., 2] - 1.20, 0, .3) / .3
-    tuft = c.noise(.20, 3, 64) + .9 * c.noise(1.6, 4, 65)
-    g = smooth(tuft + 1.9 * yellow, 1.2, 3.0)
-    blade = c.noise(.055, 3, 66, gain=.8) + .6 * c.noise(.16, 2, 67)
-    c.mix(np.clip(base * np.array((1.05, 1.01, .87), np.float32) * (1 + .15 * blade)[..., None], 0, 1), g * .70)
-    c.mul(1 - .11 * smooth(tuft + 1.9 * yellow, .9, 1.4) * (1 - g))
-    c.h += .010 * n2 + .016 * n3 + .020 * (d[..., 1] - 1) + .03 * g
+    # grass: short dry straws lying in two directions, thickening gradually instead of in clumps
+    tuft = .55 * c.noise(.30, 3, 64) + 1.0 * c.noise(1.9, 4, 65) - 1.1 * packed
+    g = smooth(tuft + 1.9 * yellow, .6, 3.4)
+    blade = np.maximum(c.noise(.05, 2, 66, sx=.5, sy=2.4), c.noise(.05, 2, 67, sx=2.4, sy=.5)) - .5
+    c.mix(np.clip(base * np.array((1.03, 1.0, .90), np.float32) * (1 + .13 * blade)[..., None], 0, 1), g * .62)
+    c.h += (.0030 * n2 + .0045 * n3) * (1 - .6 * packed) + .006 * (d[..., 1] - 1) + .004 * g * (1 + .8 * blade)
     c.gloss[:] = .10
     c.refl[:] = .035
     c.water[:] = np.clip(.30 + .10 * n1, 0, 1)
@@ -130,12 +140,13 @@ def dirt(c, L):
 
 
 # ---------------------------------------------------------------- asphalt
-def asphalt(c, L, polys, F, tone, cover, target, weak=.35, rough=.12, seams="seams", wide=.10, coarse=.35, rim=.9, mottle=(.10, .05), patch=1.0, streak=.020, gain=ASPHALT):
+def asphalt(c, L, polys, F, tone, cover, target, weak=.35, rough=.12, seams="seams", wide=.10, coarse=.35, rim=.9, mottle=(.10, .05), patch=1.0, streak=.020, gain=ASPHALT, clean=False, reach=.8):
     """Old bituminous paving: worn stones, paving seams, crack nets, patches, and sand lying on it.
 
-    tone: colour of the bare surface; cover: function(canvas, distance) giving the amount of sand;
-    target: colour map whose large-scale tones the result takes over (or None); gain: brightness of the bare surface, sand keeps its own."""
-    m0, d0 = edge(c, polys, rough, wide)
+    tone: color of the bare surface; cover: function(canvas, distance) giving the amount of sand;
+    target: color map whose large-scale tones the result takes over (or None); gain: brightness of the bare surface, sand keeps its own;
+    clean: a laid edge that ends in a line, with dust no further in than reach."""
+    m0, d0 = edge(c, polys, rough, wide, clean=clean)
     cw = crop(c, m0 > .004)
     if cw is None:
         return
@@ -177,7 +188,7 @@ def asphalt(c, L, polys, F, tone, cover, target, weak=.35, rough=.12, seams="sea
     k.h += -.006 * crack + .0012 * fine + .003 * mid + .006 * (g[..., 0] - 1) + .010 * weeds
     # sand: thin film first, then drifts that hide the surface
     soil = L.map(k, L.g)
-    cov = cover(k, dist) + mottle[0] * k.noise(6.5, 6, 79, sx=1.6) + mottle[1] * k.noise(.5, 4, 80, sx=2.2) + rim * np.exp(-np.maximum(dist, 0) / .8)
+    cov = cover(k, dist) + mottle[0] * k.noise(6.5, 6, 79, sx=1.6) + mottle[1] * k.noise(.5, 4, 80, sx=2.2) + rim * np.exp(-np.maximum(dist, 0) / reach) * (1 + (.45 * np.clip(mid, -1.6, 1.6) if clean else 0))
     cov = smooth(cov, .08, 1.05)
     sand = soil * 1.03 * L.grain(k, "Ground079S", 1) ** .9
     k.mix(sand, cov * .88)
@@ -196,7 +207,11 @@ def asphalt(c, L, polys, F, tone, cover, target, weak=.35, rough=.12, seams="sea
             o = (1 - smooth(d + .20 * mid[v] + .12 * fine[v], .30, 1.05)) * a
             k.rgb[v] += (np.array((46, 42, 37), np.float32) / 255 - k.rgb[v]) * o[..., None]
             k.gloss[v] += .22 * o
+    if clean:                                            # the mat stands a little proud of the soil and throws a thin shadow
+        k.h += .010
     lay(c, w, k, m)
+    if clean:
+        c.rgb[w] *= (1 - .26 * np.exp(-np.maximum(-dist, 0) / .025) * (1 - m))[..., None]
 
 
 # ---------------------------------------------------------------- concrete

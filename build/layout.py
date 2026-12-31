@@ -1,4 +1,4 @@
-"""Where everything stands. E and N in metres (see geo.py); headings in degrees, 0 = as modelled; height above the ground."""
+"""Where everything stands. E and N in meters (see geo.py); headings in degrees, 0 = as modelled; height above the ground."""
 import math
 
 import site_plan as site
@@ -15,8 +15,11 @@ CIRCLE = (81.1, 184.9)                                  # segmented circle with 
 _MARKERS = [(75.9, 202.4), (84.2, 202.8), (90.6, 201.0), (95.6, 196.1), (98.9, 189.5), (99.1, 182.1), (96.4, 175.6), (92.6, 170.7), (86.1, 167.9),
             (78.9, 167.0), (72.7, 169.2), (67.2, 174.0), (64.0, 180.0), (63.1, 186.8), (64.7, 192.8), (69.5, 198.8)]
 STANDS = [(352, 134), (366, 134), (381, 133), (395, 134), (405, 133), (420, 134), (438, 139),
-          (350, 168), (364, 169), (380, 169), (394, 170), (407, 171), (421, 170), (434, 169)]      # (s, t), noses towards the runway
-SLOPE = (273.6, 163.4)                                  # slope lights left of RWY 22: in apt.dat, drawn by X-Plane
+          (350, 168), (364, 169), (380, 169), (394, 170), (407, 171), (421, 170), (434, 169)]      # (s, t), noses toward the runway
+SLOPE = (273.6, 163.4)                                  # pulsating slope light left of RWY 22, found in the lidar scan; its signal is in export.py
+GA = "lib/airport/aircraft/general_aviation/prop_a.obj"  # X-Plane's own parked light aircraft: Cessna 172, Piper PA-28 or Beech Baron
+PARKED = [(394, 170), (421, 170)]                       # stands taken by parked aircraft
+BY_HANGAR = (91.0, -283.0, 318)                         # E, N, heading of the one in front of the hangar
 SIGNS = [(606.6, -27.3, 2, 1), (301.6, -27.0, 1, 2)]    # distance signs, in apt.dat: s and t from lidar, number for RWY 22 traffic, for RWY 04
 _RAMP = [[(372.6, 179.6), (331.4, 176.4)], [(403.5, 180.8), (436, 181.2)]]          # post and rail fence between the ramp and the car park
 _FENCE = [(388, 237), (381, 243), (377.5, 252), (376, 262), (378, 280), (380, 295)]
@@ -26,7 +29,7 @@ LIGHTS, ENDS, STEP = 12.1, (-.9, 915.23), 3.048
 
 
 def _along(path, step):
-    """Points every step metres along a line of (E, N) points, with the direction as a compass bearing."""
+    """Points every step meters along a line of (E, N) points, with the direction as a compass bearing."""
     out, left = [], step / 2
     for (x0, y0), (x1, y1) in zip(path, path[1:]):
         d = math.hypot(x1 - x0, y1 - y0)
@@ -51,9 +54,11 @@ def objects():
     for i in range(1, 15):                              # edge lights in pairs every 200 ft, clear of both turn-offs
         s = ENDS[0] + i * (ENDS[1] - ENDS[0]) / 15
         o += [("edge_light", *site.en(s, site.centre(s) + side * LIGHTS), RWY_HDG, 0) for side in (-1, 1)]
-    for s, turn in zip(ENDS, (0, 180)):                 # green side towards landing aircraft
+    for s, turn in zip(ENDS, (0, 180)):                 # green side toward landing aircraft
         o += [("end_light", *site.en(s, site.centre(s) + side * (LIGHTS + k * STEP)), RWY_HDG + turn, 0) for side in (-1, 1) for k in range(3)]
     for s, t in STANDS:                                 # two wing rings and a tail ring
         o += [("tiedown", *site.en(s + a, t + b), RWY_HDG, 0) for a, b in ((-3, 0), (3, 0), (0, 5))]
+    o.append(("slope_unit", *SLOPE, RWY_HDG + 180, 0))
+    o += [(GA, *site.en(*p), RWY_HDG - 90, 0) for p in PARKED] + [(GA, *BY_HANGAR, 0)]
     o.append(("picnic", -240.98, 232.37, 38, 0))
     return [(n, e, no, h % 360, z) for n, e, no, h, z in o]

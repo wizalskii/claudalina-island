@@ -122,6 +122,8 @@ def main(pack, tool, work, mesh):
     add("plants", np.array(V), np.array(T), np.zeros((len(V), 2)), texture=str(g).replace("\\", "/"))
     objects = []
     for k, f, lon, lat, hdg, z in obj:
+        if f.startswith("lib/"):
+            continue
         e, no = geo.ll2en(lat, lon)
         objects.append({"file": str(pack / f).replace("\\", "/"), "e": e, "n": no, "z": ter.z(e, no) + z, "hdg": hdg})
     for tag, extra in (("day", {"sun": [48, 215]}), ("late", {"sun": [16, 285]}), ("night", {"night": True})):

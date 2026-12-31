@@ -24,7 +24,12 @@ GOOD TO KNOW
 - The real runway has no working edge lights. The ones here follow the FAA's standard layout.
 - For flight simulation only. Not for real-world navigation.
 
-Sources and estimated details are listed in CREDITS.md. All rights reserved until a licence is chosen.
+LICENSE
+Copyright 2026 wizalskii. Creative Commons BY-NC-ND 4.0, see LICENSE.txt.
+Share it unchanged and for free, with credit. For anything else, ask first:
+https://github.com/wizalskii/claudalina-island/issues
+
+Sources and estimated details are listed in CREDITS.md.
 https://github.com/wizalskii/claudalina-island
 """
 
@@ -49,6 +54,7 @@ def main(pack, version):
             f.unlink()
     (pack / "README.txt").write_text(NOTES.format(v=version, name=pack.name), newline="\r\n")
     shutil.copy(ROOT / "CREDITS.md", pack / "CREDITS.md")
+    shutil.copy(ROOT / "LICENSE.md", pack / "LICENSE.txt")
     z = pack.parent / f"claudalina-island-{version}.zip"
     files = sorted(f for f in pack.rglob("*") if f.is_file())
     with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED, compresslevel=5) as a:

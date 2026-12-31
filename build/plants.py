@@ -84,7 +84,7 @@ def main(lidar, pack):
             out.append((round(E0 + (i + .5) * PX, 1), round(N1 - (j + .5) * PX, 1), round(v, 1)))
         taken[a0:a1, b0:b1] |= near
     (ROOT / "data" / "plants.json").write_text(json.dumps({
-        "_note": "Shrubs and trees measured from public-domain USGS 2023 lidar: E, N, height in metres (see build/geo.py)",
+        "_note": "Shrubs and trees measured from public-domain USGS 2023 lidar: E, N, height in meters (see build/geo.py)",
         "plants": out}, separators=(",", ":")).replace("],[", "],\n[") + "\n", newline="\n")
     v = np.array(out)
     print(len(out), "plants;", {f"{a}-{b} m": int(((v[:, 2] >= a) & (v[:, 2] < b)).sum()) for a, b in ((.9, 1.5), (1.5, 3), (3, 6), (6, 10), (10, 14), (14, 30))})

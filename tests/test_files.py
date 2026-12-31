@@ -50,7 +50,7 @@ def main(pack, xplane):
         t = f.read_text()
         for ln in t[:3000].splitlines():
             p = ln.split()
-            if p and (p[0].startswith("TEXTURE") or p[0] == "WEATHER" or p[0] == "NORMAL_DECAL_PARAMS_PROJ"):
+            if p and (p[0].startswith("TEXTURE") or p[0] == "WEATHER" or p[0] in ("DECAL_PARAMS_PROJ", "NORMAL_DECAL_PARAMS_PROJ")):
                 q = f.parent / next(a for a in reversed(p) if re.search(r"\.(dds|png)$", a))
                 used.add(q)
                 if not q.exists():

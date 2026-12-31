@@ -140,7 +140,7 @@ def text():
     t += ["PROPERTY sim/west -119", "PROPERTY sim/east -118", "PROPERTY sim/north 34", "PROPERTY sim/south 33", ""]
     obj, sh, pl = layout.objects(), sheets(), plants()
     od, pd = list(dict.fromkeys(o[0] for o in obj)), list(dict.fromkeys([a[0] for a in sh] + [a[0] for a in pl]))
-    t += [f"OBJECT_DEF objects/{n}.obj" for n in od] + [f"POLYGON_DEF {n}" for n in pd] + [""]
+    t += [f"OBJECT_DEF {n if n.startswith('lib/') else f'objects/{n}.obj'}" for n in od] + [f"POLYGON_DEF {n}" for n in pd] + [""]
     for name, prm, ws in sh:
         t.append(f"BEGIN_POLYGON {pd.index(name)} {prm} {len(ws[0][0])}")
         for w in ws:

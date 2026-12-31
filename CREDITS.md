@@ -17,9 +17,9 @@
 
 ## Textures
 
-Surface materials are built from CC0 (public domain) textures by [ambientCG](https://ambientcg.com): Asphalt031, Concrete034, Concrete048, CorrugatedSteel005, Gravel043, Ground079S, Ground103, PaintedMetal004, Planks023A, Planks037A, Plaster001, Plaster003, Road012A and Rocks011. Signs, lettering, paint, cracks, stains and tyre marks were made for this project.
+Surface materials are built from CC0 (public domain) textures by [ambientCG](https://ambientcg.com): Asphalt031, Concrete034, Concrete048, CorrugatedSteel005, Gravel043, Ground079S, Ground103, PaintedMetal004, Planks023A, Planks037A, Plaster001, Plaster003, Road012A and Rocks011. Signs, lettering, paint, cracks, stains and tire marks were made for this project.
 
-Plants, the windsock and the fine surface detail come from X-Plane 12's own library and are not included in the pack.
+Plants, the windsock, the parked aircraft and the pavement's fine surface detail come from X-Plane 12's own library and are not included in the pack.
 
 ## Tools
 
@@ -37,13 +37,15 @@ These could not be measured or confirmed, so they are plausible guesses:
 - the workshop, the north-east building and the sheds
 - the height of the flagpole (about 16.4 m) and the utility pole
 - the positions of the runway edge lights and tie-down rings
+- the pulse rate of the slope light and the exact angles where its signal changes
 
 ## Differences from the real airport
 
-- **Slope lights, RWY 22:** the real unit is a single pulsating light. X-Plane has no such light, so its own two-light PAPI stands in the same place, set to the same 3 degrees.
+- **Slope light, RWY 22:** a single pulsating unit (PVASI), as at the real airport. X-Plane has no such light, so it is put together from lights that X-Plane does have, and follows the signal in [FAA AIM 2-1-2](https://www.faraim.org/faa/aim/chapter-2/section-2-1-2.html). It is always on, while the real one runs only during opening hours.
+- **Parked aircraft:** X-Plane's own light aircraft, placed for looks.
 - **Runway lights:** the FAA lists the real ones as out of service, and a 2026 landing video shows none beside the runway. The lit ones here follow the standard layout in [FAA AC 150/5340-30](https://transportation.ky.gov/Aviation/Documents/150-5340-30A-Pt1.pdf): white pairs every 200 ft, 9 ft off the concrete, and three green and red lights on each side of both runway ends.
 - **Distance signs:** they stand where the lidar shows them. The numbers for runway 04 traffic are assumed, because no source shows that side.
 - **Runway number 22:** the real one is 60 ft tall and touches the edge lines. It is drawn 12% smaller.
-- **Pavement:** painted darker than in aerial photos, because X-Plane's exposure turns the true colours almost white.
+- **Pavement:** painted darker than in aerial photos, because X-Plane's exposure turns the true colors almost white.
 - **Shrubs:** X-Plane's leafy shrubs change with the seasons and the island's do not, so low pines take their place.
 - **Runway width:** the FAA publishes 75 ft. The concrete measures about 60 ft wide in lidar and aerial imagery, so the painted runway follows the measurement and the airport data follows the FAA.

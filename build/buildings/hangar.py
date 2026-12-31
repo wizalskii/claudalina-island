@@ -1,6 +1,6 @@
 """The white sliding-door hangar, as photographed with its fourth door open.
 
-Built in its own axes: x runs towards the east side, y towards the apron (north).
+Built in its own axes: x runs toward the east side, y toward the apron (north).
 """
 import json
 import math
@@ -87,7 +87,7 @@ def build():
         a = f.at(s, 6.62, .05)
         k.tube([a, a + f.n * .25], .02, "metal", 6, NEAR, trim="metal")
         k.tube([a + f.n * .25, a + f.n * .42 + f.u * dx * .3 - Z * .10], [.07, .11], "white_paint", 10, NEAR | MID, trim="white", caps=True)
-    # ---- doors: three slid towards the east, one open bay, two on the west side
+    # ---- doors: three slid toward the east, one open bay, two on the west side
     panel_door(k, 15.05, 8.92, 15.56, windows=True)
     panel_door(k, 11.56, 5.32, 15.69)
     panel_door(k, 7.96, 1.80, 15.82, "door_mark")

@@ -43,7 +43,7 @@ def rings(poly, tol=.3):
 
 def taxi():
     """Taxi network in runway axes: nodes, and edges (a, b, kind, on the runway side of the hold line)."""
-    line = lambda s: 36.42 + (s + 17.3) * .00114         # painted taxiway centre line
+    line = lambda s: 36.42 + (s + 17.3) * .00114         # painted taxiway center line
     c = site.centre
     N = {"A0": (-26.5, line(-26.5)), "A1": (281, line(281)), "A2": (503, line(503)), "A3": (934, line(934)),
          "H0": (-26.5, 33.0), "H1": (281, 33.6), "H2": (503, 33.6), "H3": (934, 31.4),
@@ -74,13 +74,12 @@ def text():
                 t += ["", f"110 15 0.25 0.00 {name}", *rings(q)]
     t += ["", "130 Airport boundary", *rings(Polygon(site.PLATEAU.buffer(6).exterior), 2)]
     t.append("\n14 {:.8f} {:.8f} {} 0 Old tower".format(*geo.en2ll(*TOWER[:2]), TOWER[2]))
-    # the real unit is a pulsating single light, which X-Plane does not have; type 7 is a two-light PAPI on the left
-    t.append("21 {:.8f} {:.8f} 7 {:.2f} 3.00".format(*geo.en2ll(*layout.SLOPE), geo.RWY_HDG + 180))
+    # no row 21: X-Plane has no pulsating slope light, so that is an object of the pack, see slope() in buildings/export.py
     for s, q, front, back in layout.SIGNS:               # X-Plane's own large distance signs; the front is read when landing on 22
         t.append("20 {:.8f} {:.8f} {:.2f} 0 4 {{@B}}{}{{@@}}{}".format(*geo.en2ll(*site.en(s, q)), geo.RWY_HDG + 180, front, back))
     t.append("19 {:.8f} {:.8f} 1 Windsock".format(*geo.en2ll(*layout.CIRCLE)))
-    nose = (geo.RWY_HDG - 90) % 360                      # noses towards the runway
-    for i, (s, q) in enumerate(layout.STANDS, 1):
+    nose = (geo.RWY_HDG - 90) % 360                      # noses toward the runway
+    for i, (s, q) in enumerate((p for p in layout.STANDS if p not in layout.PARKED), 1):
         t += [f"1300 {ll(s, q)} {nose:.2f} tie_down turboprops|props|helos Tie-down {i}", "1301 A general_aviation"]
     t.append("")
     for rwy, winds, side in ((22, ("145 325 999", "000 360 5"), "right"), (4, ("325 145 999",), "left")):

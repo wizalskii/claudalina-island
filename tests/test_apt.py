@@ -37,12 +37,7 @@ def main(pack):
     ok({(x[0], x[1]) for c in (1050, 1051, 1055, 1056) for x in by(c)} == {("1050", "120675"), ("1051", "122700"), ("1055", "127400"), ("1056", "127400")}, "radio frequencies")
     ok(not any(x[1] == "flatten" for x in by(1302)), "terrain must not be flattened")
     ok(not by(1054) and not by(18), "no tower service and no beacon at KAVX")
-    p, = by(21)                                           # slope lights: two-light PAPI, 3 degrees, seen by traffic landing on 22
-    to, _, d = g.inv(ends["22"][1], ends["22"][0], float(p[2]), float(p[1]))
-    turn = (to - float(p[4]) + 180) % 360 - 180           # negative: left of the landing direction
-    ok(p[3] == "7" and p[5] == "3.00" and len(p) == 6, "slope lights: type or angle")
-    ok(abs((float(p[4]) - (TRUE + 180) + 180) % 360 - 180) < .5, f"slope lights face {p[4]}")
-    ok(-15 < turn < -4 and 100 < d < 250, f"slope lights at {d:.0f} m, {turn:.1f} degrees")
+    ok(not by(21), "row 21: the pulsating slope light is an object, X-Plane must not draw a PAPI as well")
     signs = by(20)                                        # distance signs: right of traffic landing on 22, 50 ft or more off the runway
     ok(len(signs) == 2 and all(x[5] == "4" for x in signs), "two large distance signs")
     for x in signs:

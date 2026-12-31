@@ -200,7 +200,7 @@ def exhibit(w=1.5, h=1.2, ppm=300):
 
 
 def hangar_front(out, ppm=130):
-    """Masks for the hangar lettering: red paint, navy paint, grey paint."""
+    """Masks for the hangar lettering: red paint, navy paint, gray paint."""
     W, H = int(31.15 * ppm), int(5.4 * ppm)
     r, n, g = (Image.new("L", (W, H), 0) for _ in range(3))
     X, Y = (lambda s: s * ppm), (lambda z: H - z * ppm)

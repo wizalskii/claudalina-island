@@ -2,7 +2,7 @@
 
     python build/buildings/compose.py NAME BAKEDIR OUTDIR TEXCONV [normal_size] [lit_size]
 
-NAME.dds       colour with baked shading (DXT1, all mip levels)
+NAME.dds       color with baked shading (DXT1, all mip levels)
 NAME_NML.png   red/green = surface direction, blue = base reflectance, alpha = gloss
 NAME_LIT.dds   what lamps and lit windows add at night
 """
@@ -27,7 +27,7 @@ def srgb(x):
 
 
 def fill(img, mask):
-    """Spread colours into unused texture space so smaller mip levels never pick up black."""
+    """Spread colors into unused texture space so smaller mip levels never pick up black."""
     pyr = [(img * mask[..., None], mask.astype(np.float32))]
     while min(pyr[-1][1].shape) > 2:
         c, m = pyr[-1]
@@ -90,7 +90,7 @@ def main(name, bake, out, texconv, nsize=2048, lsize=2048):
     tmp2.parent.mkdir(exist_ok=True)
     cv2.imwrite(str(tmp2), cv2.cvtColor((srgb(g) * 255 + .5).astype(np.uint8), cv2.COLOR_RGB2BGR))
     dds(tmp2, out, texconv, dither=True)
-    print(f"{name}: used {m.mean():.0%}, mean colour {np.round(col[m > 0].mean(0) * 255).astype(int).tolist()}, shade {float(shade[m > 0].mean()):.2f}, "
+    print(f"{name}: used {m.mean():.0%}, mean color {np.round(col[m > 0].mean(0) * 255).astype(int).tolist()}, shade {float(shade[m > 0].mean()):.2f}, "
           f"gloss {float(N[..., 3].mean()):.2f}, refl {float(N[..., 2].mean()):.3f}, lit>5% {float((g.max(2) > .05).mean()):.1%}, normal z {float(np.sqrt(np.clip(1 - n[..., 0] ** 2 - n[..., 1] ** 2, 0, 1)).mean()):.3f}")
 
 

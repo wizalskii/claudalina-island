@@ -1,6 +1,6 @@
 """One coordinate frame for the whole project.
 
-Everything is modelled in local metres: E (true east) and N (true north) from the
+Everything is modelled in local meters: E (true east) and N (true north) from the
 airport reference point. X-Plane objects use +X east, +Y up, +Z south, so an
 object drawn at (E, N) goes into the file as (x=E, z=-N).
 """
@@ -52,7 +52,7 @@ V = (U[1], -U[0])
 
 
 def rwy(s, t):
-    """Point s metres from the RWY 04 end along the centreline, t metres to the right."""
+    """Point s meters from the RWY 04 end along the center line, t meters to the right."""
     return R04[0] + U[0] * s + V[0] * t, R04[1] + U[1] * s + V[1] * t
 
 

@@ -1,8 +1,8 @@
-"""Ground colours in runway axes, from the public-domain USDA NAIP aerial photo.
+"""Ground colors in runway axes, from the public-domain USDA NAIP aerial photo.
 
 Trees, buildings, aircraft and vehicles are taken out with the help of the lidar
 heights and the gaps are filled from their surroundings, so the picture can be
-used as a plain colour map under the modelled surfaces.
+used as a plain color map under the modelled surfaces.
     python build/aerial.py NAIP.png LIDAR.npy OUT.npz
 """
 import sys
@@ -14,7 +14,7 @@ import geo
 import site_plan as site
 
 S0, T0, PX, W, H = -64.0, -114.0, .25, 4208, 2104       # 1052 x 526 m
-UTM = (367700, 3697400, .6)                             # west edge, north edge, metres per pixel of the picture
+UTM = (367700, 3697400, .6)                             # west edge, north edge, meters per pixel of the picture
 SHIFT = (2.05, -.57)                                    # aerial to lidar, measured on the runway bars and edges
 GAIN = np.array((.854, .797, .777), np.float32)         # takes out the picture's cyan cast; new concrete becomes 181 / 177 / 167
 

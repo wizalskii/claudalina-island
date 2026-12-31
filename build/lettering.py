@@ -1,7 +1,7 @@
 """Hand-drawn script lettering for the hangar front.
 
 The real sign was painted in a heavy brush script. No font is copied: every letter
-here is a set of brush strokes (centre line plus width) that I laid out by eye.
+here is a set of brush strokes (center line plus width) that I laid out by eye.
 Units: x-height = 1, baseline at 0, upright; the slant is added when drawing.
 """
 import numpy as np

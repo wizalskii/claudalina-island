@@ -1,7 +1,7 @@
 """Terminal, control tower, Nature Center and patio of the Airport in the Sky.
 
 Roof planes and outlines come from the 2023 USGS lidar (data/measurements.json);
-windows, doors, balconies and colours follow photographs taken at the airport.
+windows, doors, balconies and colors follow photographs taken at the airport.
 Heights are above the ground beside the terminal.
 """
 import json
@@ -44,7 +44,7 @@ def main_wing(k):
     for i, s in enumerate((3.1, 6.1, 8.8, 11.7)):
         for j, z in enumerate((.6, 1.05, 1.5, 1.95)):
             deco(k, f, s, z, i + j)
-    # the gable steps back twice towards the stone chimney
+    # the gable steps back twice toward the stone chimney
     s1 = [(89.6, -224.2), (95.2, -224.2), (95.2, -221.9), (89.6, -221.9)]
     tile_roof(k, s1, two, rafters=0, skip_fascia=(2,), ridges=True)
     g = k.wall((87.65, -221.45), (97.35, -221.45), 0, [(0, 3.62), (4.75, 4.42), (9.7, 3.6)], "stucco")

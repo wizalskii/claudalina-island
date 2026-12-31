@@ -1,28 +1,17 @@
-# Finished pack and release zips: published on the Releases page, not committed
 /dist/
-
-# Downloads, photos and other reference material: never committed
 /refs/
 /work/
-
-# Built textures
 *.dds
 *.tif
 *.tiff
-
-# Lidar
 *.las
 *.laz
-
-# Blender and Python leftovers
 *.blend1
 *.blend2
 __pycache__/
 *.pyc
 .venv/
 venv/
-
-# Local and system files
 .claude/
 Thumbs.db
 desktop.ini

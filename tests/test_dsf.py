@@ -12,7 +12,7 @@ import geo  # noqa: E402
 import layout  # noqa: E402
 from dsfread import DSF  # noqa: E402
 
-M = np.array([geo.RWY_LEN * 0 + 92900.0, 110915.0])      # metres per degree of longitude and latitude here
+M = np.array([geo.RWY_LEN * 0 + 92900.0, 110915.0])      # meters per degree of longitude and latitude here
 
 
 def parse(text):

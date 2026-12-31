@@ -23,7 +23,7 @@ def _hash(i, j, seed):
 
 
 class Canvas:
-    """A piece of ground: W x H pixels, x0/y0 = metres at its first column/row, px = metres per pixel.
+    """A piece of ground: W x H pixels, x0/y0 = meters at its first column/row, px = meters per pixel.
 
     gx, gy place it in an endless pixel grid, so noise continues across neighbouring pieces."""
 
@@ -33,7 +33,7 @@ class Canvas:
         self.y = (y0 + (np.arange(H, dtype=np.float32) + .5) * px)[:, None]
         z = lambda v=0.0: np.full((H, W), v, np.float32)
         self.rgb = np.zeros((H, W, 3), np.float32)
-        self.a, self.h = z(1), z()                       # opacity, height in metres
+        self.a, self.h = z(1), z()                       # opacity, height in meters
         self.gloss, self.refl = z(.24), z(.04)
         self.water, self.dirt = z(.2), z(.03)
 
@@ -71,7 +71,7 @@ class Canvas:
         r = np.random.default_rng((self.seed, seed, self.gx, self.gy)[0:4])
         return r.standard_normal((self.H, self.W), np.float32)
 
-    # ---- colour
+    # ---- color
     def mix(self, col, a):
         a = np.asarray(a, np.float32)
         a = a[..., None] if a.ndim == 2 else a
@@ -81,7 +81,7 @@ class Canvas:
     def mul(self, k):
         self.rgb *= k[..., None] if np.ndim(k) == 2 else k
 
-    # ---- shapes, in metres
+    # ---- shapes, in meters
     def pix(self, p):
         p = np.asarray(p, float)
         return np.round(np.column_stack([(p[:, 0] - self.x0) / self.px - .5, (p[:, 1] - self.y0) / self.px - .5]) * 16).astype(np.int32)
@@ -168,7 +168,7 @@ def bridge(rng, p0, p1, wobble=.12, step=.10):
 
 
 def cells(c, size, seed, scale=2, jitter=.9, sx=1.0, bend=.16):
-    """Distance to the nearest cell wall of a cracked-mud pattern, in metres (computed at lower resolution)."""
+    """Distance to the nearest cell wall of a cracked-mud pattern, in meters (computed at lower resolution)."""
     W, H = c.W // scale, c.H // scale
     f = lambda q: cv2.resize(c.noise(size * .55, 4, seed * 7 + q), (W, H), interpolation=cv2.INTER_AREA) * bend      # crooked walls
     X = ((c.gx + (np.arange(W) + .5) * scale) * c.px / (size * sx)).astype(np.float32)[None, :] + f(1)

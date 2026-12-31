@@ -1,8 +1,8 @@
 """Small modelling kit: every building here is built from these parts.
 
-Frame: x = east, y = north, z = up, metres, relative to the object's own origin.
+Frame: x = east, y = north, z = up, meters, relative to the object's own origin.
 Faces are counter-clockwise seen from outside. Each face carries "metric" texture
-coordinates in metres; faces are grouped into islands that are packed into one
+coordinates in meters; faces are grouped into islands that are packed into one
 texture, which Blender then bakes (see bake.py).
 """
 import math
@@ -147,7 +147,7 @@ class Kit:
         return i, uv * k + self.rng.random(2) * (np.array([w, h]) - s), False
 
     def box(self, c, size, R=None, mat="wood", skip="", lod=ALL, dens=1.0, tint=(1, 1, 1), trim=None, taper=1.0):
-        """Box centred at c. Faces to leave out: x X y Y z Z (capital = plus side)."""
+        """Box centered at c. Faces to leave out: x X y Y z Z (capital = plus side)."""
         R = np.eye(3) if R is None else np.asarray(R, float)
         h = np.asarray(size, float) / 2
         g = R[:, int(np.argmax(size))]
@@ -381,7 +381,7 @@ class Kit:
         return {k: np.concatenate([q[k] for q in self.b]) for k in self.b[0]}
 
     def pack(self, size=4096, pad=3, tries=14):
-        """Skyline packing of all islands; returns atlas coordinates and pixels per metre."""
+        """Skyline packing of all islands; returns atlas coordinates and pixels per meter."""
         I = np.array(self.isl, float)
         used = I[:, 2] > I[:, 0] - 1e8
         wh = np.where(used[:, None], np.maximum(I[:, 2:4] - I[:, 0:2], 0), 0)
@@ -485,6 +485,6 @@ def roof_facets(poly, planes):
 
 
 def plane_at(z, e, n, slope, az):
-    """Plane through (e, n, z) that falls towards compass direction az with the given slope."""
+    """Plane through (e, n, z) that falls toward compass direction az with the given slope."""
     a, b = -slope * math.sin(math.radians(az)), -slope * math.cos(math.radians(az))
     return a, b, z - a * e - b * n

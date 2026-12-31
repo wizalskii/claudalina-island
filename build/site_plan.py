@@ -1,7 +1,7 @@
 """Ground layout of the airport, traced from USGS lidar reflectance and the public-domain NAIP aerial photo.
 
-Everything is in runway axes: s = metres along the runway from the RWY 04 end,
-t = metres to the right of the FAA centre line (south-east). en() turns that
+Everything is in runway axes: s = meters along the runway from the RWY 04 end,
+t = meters to the right of the FAA center line (south-east). en() turns that
 into local east / north.
 """
 import json
@@ -25,8 +25,19 @@ def st(e, n):
 
 
 C0, C1 = M["runway"]["paint_centre_offset"]
-centre = lambda s: C0 + C1 * s                          # painted centre line
+centre = lambda s: C0 + C1 * s                          # painted center line
 HALF = 9.30                                             # half width of the new concrete
+
+
+
+def curved(pts, n=3):
+    """Closed outline with its corners rounded off (Chaikin's corner cutting)."""
+    p = np.asarray(pts, float)
+    for _ in range(n):
+        q = np.roll(p, -1, 0)
+        p = np.stack([.75 * p + .25 * q, .25 * p + .75 * q], 1).reshape(-1, 2)
+    return Polygon(p)
+
 
 # ---- asphalt
 _hole = Polygon([st(*p) for p in M["asphalt"]["apron_taxiway"]["holes"][0]]).buffer(2).buffer(-4).buffer(2)
@@ -34,12 +45,22 @@ APRON = Polygon([(-35.6, 32.6), (939.2, 32.0), (941, 35.4), (939.6, 38.4), (934,
                  (498, 67), (492, 74.5), (486, 86), (479, 102.5), (472.5, 113), (470, 120), (465, 131.5), (460, 146), (456.5, 154), (451, 164), (447, 173), (443.6, 180.4),
                  (334, 178.6), (334.6, 170), (333, 162), (329, 154.5), (323.4, 144.6), (320.8, 137), (319.6, 128), (316.5, 118.5), (310.5, 107), (300, 91), (296, 83), (291, 73.5),
                  (285, 60), (276, 50), (264.9, 43.6), (250, 41.6), (157, 41.2), (-31.5, 41.8), (-36, 38.5)], [_hole.exterior.coords])
-CONNECT = [Polygon([(272.5, 13.9), (291.5, 13.9), (290, 22), (289.5, 33.5), (272.8, 33.5), (272.6, 22)]),
-           Polygon([(493, 13.9), (512.5, 13.9), (511, 22), (510.5, 33.5), (495.8, 33.5), (494, 22)]), box(929, 12.9, 939.2, 32.6)]
+# the two exits and the links at both ends: wide at the runway, narrow in the middle, flared into the taxiway; they run on under the concrete and the taxiway
+CONNECT = [curved([(266, 7), (270.6, 9.6), (272.3, 11.8), (273.3, 14.6), (274.5, 17.8), (275.8, 21), (276.4, 24), (276.2, 27), (275.2, 29.6), (273, 31.5), (268.5, 32.9), (262, 33.4), (262, 36),
+                   (304, 36), (304, 33.4), (297.5, 32.9), (293.2, 31.5), (291, 29.6), (289.4, 27), (288.9, 24), (289.6, 21), (291.2, 17.8), (293.6, 14.8), (296.3, 12), (299, 9.8), (304, 7)]),
+           curved([(482, 7), (488.4, 9.6), (490.9, 11.8), (492.8, 14.6), (494.6, 17.8), (496.2, 21), (497, 24), (496.9, 27), (496, 29.6), (493.8, 31.5), (489, 32.9), (482, 33.4), (482, 36),
+                   (524, 36), (524, 33.4), (518, 32.9), (513.8, 31.5), (511.8, 29.6), (510.9, 27), (510.8, 24), (511.3, 21), (512.5, 17.8), (514.3, 14.8), (516.2, 12), (518.4, 9.8), (523, 7)]),
+           curved([(919, 36), (919, 32.8), (924.6, 31.6), (927.6, 29.6), (928.8, 26.4), (929, 21), (929, 7), (939.6, 7), (939.6, 21), (939.6, 30), (939.6, 36)]),
+           curved([(-35.5, 20), (-35.5, 36), (-8, 36), (-8, 33.4), (-13, 32.6), (-16, 31.2), (-17, 28.8), (-17.1, 20)])]
+# ---- concrete beside the strip: slabs laid in 2019, and the pale old turn pad beyond the RWY 22 end
+SLABS = [box(-35.6, centre(0) - HALF, -17, 30), box(273.1, 0, 294.3, 14.3), box(493.1, 0, 514.6, 14.1), box(928.8, 5.7, 943, 13.4)]
+TURNPAD = curved([(900, -9.7), (938, -9.7), (946, -9), (951.8, -6), (955.9, -1), (957.8, 6), (957.6, 14), (955.4, 21), (951.2, 26.9), (945.8, 30.5), (938, 31.2), (900, 31.2)]) \
+    .intersection(box(929, -12, 960, 32)).difference(unary_union([SLABS[3], box(929, 5.7, 939.6, 32)]))
+PAVED = unary_union([APRON, *CONNECT, *SLABS, TURNPAD, box(-35.6, -10.2, 929, 9.3)])
 DRIVE = Polygon([(428.5, 179.5), (443.8, 179.5), (441, 189), (438, 196), (433, 201.5), (427, 204), (424.5, 200), (428, 191)])
 _road = LineString([(372, 246), (374.6, 256), (376.2, 270), (377.2, 285), (375.5, 300), (371, 316), (366.5, 331), (361, 347), (354.5, 363), (347, 378)])
 ROAD = _road.buffer(3.3, cap_style=2)
-# paved drive: from the ramp past the planter and the terminal to the hangar road, traced from the colour of the aerial photo
+# paved drive: from the ramp past the planter and the terminal to the hangar road, traced from the color of the aerial photo
 OVAL = Polygon([(373.2, 219), (374.6, 213.2), (378, 209.4), (382.4, 208.4), (387, 210.4), (390.4, 214.6), (391, 220), (388.2, 225), (383.4, 228.4), (378, 228.8), (374.6, 225.4)]).buffer(1).buffer(-1)
 BED_NW = Polygon([(374.6, 182.2), (381, 180.9), (392.6, 180.9), (392.6, 192), (383.4, 192.6), (383, 198.6), (377.2, 199), (373.4, 194), (372.4, 187)])
 BED_NE = Polygon([(396.8, 180.9), (426, 181), (428, 184.5), (427.6, 192), (424.4, 199.6), (419, 203), (406.4, 204), (405.4, 192.6), (396.8, 192)])
@@ -52,7 +73,7 @@ LOT = Polygon([(334, 178), (374.8, 178.6), (372.6, 187), (373.6, 194.4), (378, 1
                (377, 256), (379.4, 268), (380.6, 285), (378.8, 301), (374.4, 317), (369.8, 332), (364, 348.5), (357.4, 364.6), (349.6, 380), (344.4, 376.4), (351.8, 361.4), (358, 345.6), (363, 330),
                (366.4, 318), (360, 309), (352, 306.4), (327, 286.4), (318, 281), (319, 262), (315, 246), (309, 229), (304, 211), (299, 197), (292, 181), (286, 166), (281, 150), (275, 133),
                (268, 119), (258, 106), (246, 95), (232, 88), (231, 82), (252, 80), (270, 84), (288, 92), (301, 107), (311, 122), (315, 139), (322, 156), (329, 168)])
-FLOORS = {k: [Polygon(q) for q in v] for k, v in M["floors"].items()}      # under the roofs, in local metres (E, N)
+FLOORS = {k: [Polygon(q) for q in v] for k, v in M["floors"].items()}      # under the roofs, in local meters (E, N)
 SHOULDER = 15.9                                         # the old runway asphalt shows this far to each side
 
 # ---- everything levelled or driven on: the ground layer covers it with a soft edge

@@ -1,6 +1,6 @@
 """Blender materials for the buildings: CC0 photo textures plus procedural paint, dirt and wear.
 
-Every material exposes colour, roughness and reflectance separately so bake.py can
+Every material exposes color, roughness and reflectance separately so bake.py can
 write exactly the channels X-Plane reads.
 """
 import math
@@ -130,7 +130,7 @@ class G:
 CC0 = IMG = None
 
 
-# ---- recipes: return colour, roughness, reflectance (metalness channel), emission strength
+# ---- recipes: return color, roughness, reflectance (metalness channel), emission strength
 def stucco(g, lump=False):
     g.bevel(.03 if lump else .014)
     P = g.pos
@@ -534,7 +534,7 @@ RECIPES = {
     "hangar_in": hangar_in, "slab": slab, "glass_bright": glass_bright, "shingle": shingle((.155, .098, .066), (.255, .170, .115), (.33, .25, .185)),
     "roof_tan": shingle((.20, .155, .115), (.29, .235, .18), (.36, .31, .25)), "siding": siding, "louvre": louvre, "roller": roller, "tank_green": tank_green,
     "bare_wood": bare_wood, "stone_loose": stone_loose, "lens_clear": lens((.72, .78, .80)), "lens_amber": lens((.72, .30, .02)), "lens_red": lens((.55, .02, .015)), "lens_green": lens((.01, .34, .10)),
-    "marker_yellow": paint((.60, .36, .025), .5), "planter": paint((.42, .115, .12), .7), "brass": paint((.55, .38, .12), .3, .75, .15),
+    "marker_yellow": paint((.60, .36, .025), .5), "marker_orange": paint((.62, .125, .030), .5), "planter": paint((.42, .115, .12), .7), "brass": paint((.55, .38, .12), .3, .75, .15),
     "foundation": concrete(), "concrete": concrete((.46, .44, .40), .35), "lamp": lamp,
 }
 

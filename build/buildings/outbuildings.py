@@ -161,10 +161,21 @@ def build():
             k.tube([(*p, z) for _, z in lens], [r for r, _ in lens], "lens_clear", 10, NEAR | MID, dens=1.2)
             continue
         c = [(math.cos(math.pi * i / 5), math.sin(math.pi * i / 5)) for i in range(11)]
-        for i in range(10):                              # green towards landing aircraft (south as modelled), red towards the runway
+        for i in range(10):                              # green toward landing aircraft (south as modelled), red toward the runway
             for (r0, z0), (r1, z1) in zip(lens, lens[1:]):
                 q = [(p[0] + r * x, p[1] + r * y, z) for (x, y), r, z in ((c[i], r0, z0), (c[i + 1], r0, z0), (c[i + 1], r1, z1), (c[i], r1, z1))]
                 k.face(q, "lens_red" if i < 5 else "lens_green", lod=NEAR | MID, dens=1.2)
+    p = prop("slope_unit")                               # pulsating slope light as filmed in 2026: orange box and dark projector on thin legs; front is south
+    x, y = p
+    k.box((x, y, .64), (.48, .60, .48), None, "marker_orange", dens=1.6)
+    k.box((x, y - .33, .872), (.52, .12, .025), None, "marker_orange", dens=1.2)
+    k.box((x, y - .303, .62), (.36, .014, .30), None, "metal_dark", dens=1.0, skip="Y")
+    k.box((x + .45, y - .02, .61), (.40, .56, .31), None, "metal_dark", dens=1.2)
+    k.tube([(x + .45, y - .29, .63), (x + .45, y - .345, .63)], .105, "lens_clear", 14, NEAR | MID, dens=1.6, caps=True)
+    for a, b in ((-.20, -.25), (-.20, .25), (.20, -.25), (.20, .25), (.58, -.22), (.58, .20)):
+        k.tube([(x + a * 1.12, y + b * 1.12, -.25), (x + a, y + b, .46)], .016, "marker_orange", 6, NEAR | MID, dens=.6)
+    k.tube([(x + .63, y, .66), (x + .76, y, .67), (x + .84, y, .58), (x + .86, y, .30), (x + .84, y, -.12)], .032, "metal_dark", 8, NEAR | MID, dens=.6)
+    k.box((x + .80, y, .02), (.26, .22, .16), None, "metal_dark", dens=.8, lod=NEAR | MID)
     p = prop("picnic")
     k.box((*p, .74), (1.8, .76, .05), None, "wood", trim="wood")
     for y in (-.68, .68):
