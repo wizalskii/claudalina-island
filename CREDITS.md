@@ -15,6 +15,27 @@
 - Nothing is copied from X-Plane's stock KAVX airport, which is GPL 2.0, or from any paid add-on.
 - The Catalina Island Conservancy logo is not reproduced.
 
+## Textures
+
+Surface materials are built from CC0 (public domain) textures by [ambientCG](https://ambientcg.com): Asphalt031, Concrete034, Concrete048, CorrugatedSteel005, Gravel043, Ground079S, Ground103, PaintedMetal004, Planks023A, Planks037A, Plaster001, Plaster003, Road012A and Rocks011. Signs, lettering, paint, cracks, stains and tyre marks were made for this project.
+
+Plants, the windsock and the fine surface detail come from X-Plane 12's own library and are not included in the pack.
+
+## Tools
+
+Laminar Research DSFTool, Microsoft texconv and Blender.
+
 ## Estimated details
 
-Anything that could not be measured or confirmed will be listed here before the first release.
+These could not be measured or confirmed, so they are plausible guesses:
+
+- the spacing of the runway's cross joints (20 ft)
+- every single crack, patch, seam and stain
+- the exact position of the garden gateway (within about 2 m)
+- the blue loading zone in the parking area
+- the sides, back and inside of the hangar
+- the workshop, the north-east building and the sheds
+- the height of the flagpole (about 16.4 m) and the utility pole
+- the positions of the runway edge lights and tie-down rings
+
+The FAA publishes a runway width of 75 ft. The concrete measures about 60 ft wide in lidar and aerial imagery, so the painted runway follows the measurement and the airport data follows the FAA.

@@ -119,6 +119,8 @@ def build():
     k.box((*P, 8.55), (2.3, .11, .12), None, "bare_wood", dens=.6, lod=NEAR | MID)
     for x in (-1.0, -.45, .45, 1.0):
         k.tube([(P[0] + x, P[1], 8.60), (P[0] + x, P[1], 8.78)], [.045, .03], "glaze_blue", 8, NEAR, dens=.4, caps=True)
+    grp("gate", 52.5, -183.0)
+    gateway(k, np.array([52.5, -183.0]), math.radians(35.1))
     # ---- props, each at its own spot well away from everything
     spot = [900.0]
 
@@ -264,6 +266,42 @@ def shelter(k, c, deg):
     for i in range(4):
         k.beam((*q[i], 2.32), (*q[(i + 1) % 4], 2.32), .10, .16, trim="wood", lod=NEAR | MID)
     bench(k, *c, 0, a)
+
+
+def gateway(k, c, a):
+    """Timber gateway from the apron to the Nature Center, with its hanging sign."""
+    u, v = np.array([math.cos(a), math.sin(a)]), np.array([-math.sin(a), math.cos(a)])      # v points to the apron
+    R = np.array([[u[0], v[0], 0], [u[1], v[1], 0], [0, 0, 1]])
+    for s in (-1, 1):
+        post(k, *(c + u * 1.62 * s), -1.6, 2.84, .23, rot=a, foot=False)
+    k.beam((*(c - u * 1.92), 2.93), (*(c + u * 1.92), 2.93), .25, .20, "wood", dens=.8)
+    for y in (1, -1):                                    # sign, readable from both sides
+        f = Frame(c + u * 1.33 * y + v * .028 * y, c - u * 1.33 * y + v * .028 * y)
+        k.face([f.at(0, 2.37), f.at(2.66, 2.37), f.at(2.66, 2.66), f.at(0, 2.66)], "img:gate_sign:2.66:0.29", uv=[(0, 0), (2.66, 0), (2.66, .29), (0, .29)], dens=2.0)
+    k.box((*c, 2.515), (2.67, .05, .30), R, "wood", skip="yY", trim="wood", lod=NEAR | MID)
+    for s in (-1.05, 1.05):
+        k.tube([(*(c + u * s), 2.65), (*(c + u * s), 2.84)], .010, "metal_dark", 5, NEAR, trim="dark")
+    q = c - u * 1.62 + v * .125                          # landing-fee notice, to the right when coming from the apron
+    f = Frame(q + u * .14, q - u * .14)
+    k.box((*(q + v * .006), 1.48), (.29, .012, .43), R, "white_paint", trim="white", lod=NEAR | MID)
+    k.face([f.at(0, 1.27, .016), f.at(.28, 1.27, .016), f.at(.28, 1.69, .016), f.at(0, 1.69, .016)], "img:fee_sign:0.28:0.42", uv=[(0, 0), (.28, 0), (.28, .42), (0, .42)], dens=2.6, lod=NEAR | MID)
+    q = c + u * 1.62 + v * .20                           # fire extinguisher
+    k.tube([(*q, .76), (*q, .80), (*q, 1.08), (*q, 1.14), (*q, 1.17)], [.05, .07, .07, .035, .02], "glaze_red", 10, NEAR | MID, dens=1.0, caps=True)
+    k.tube([(*(q + v * .02), 1.15), (*(q + v * .09), .98)], .012, "dark", 5, NEAR, trim="dark")
+    for s in (-1, 1):                                    # low plastered pedestals with wall tiles
+        b = c + u * 1.10 * s - v * .30
+        k.box((*b, .02), (.62, .44, .84), R, "stucco", skip="z", dens=.9)
+        k.box((*b, .455), (.68, .50, .05), R, "tile_floor", dens=.9, lod=NEAR | MID)
+        for y in (1, -1):
+            f = Frame(b + u * .31 * y + v * .22 * y, b - u * .31 * y + v * .22 * y)
+            for i, x in enumerate((.12, .30)):
+                deco(k, f, .46, x, i + 2, .13, out=.004)
+    b = c + u * 2.55 + v * .15                           # boulder with a bronze plaque
+    rock(k, np.array([*b, .22]), .50)
+    rock(k, np.array([*(b + u * .75 - v * .2), .10]), .28)
+    rock(k, np.array([*(c - u * 3.1 - v * .3), .10]), .30)
+    rock(k, np.array([*(c - u * 5.2 - v * .5), .16]), .46)
+    k.box((*(b + v * .66 - u * .02), .34), (.40, .05, .30), R, "metal_dark", dens=1.0, lod=NEAR | MID)
 
 
 def flagpole(k, c):

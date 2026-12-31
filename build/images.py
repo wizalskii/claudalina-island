@@ -251,12 +251,38 @@ def flag(w=2.9, h=1.55, ppm=170):
     return I
 
 
+def gate_sign(w=2.66, h=.29, ppm=330):
+    """Hanging timber sign of the gateway from the apron."""
+    W, H = int(w * ppm), int(h * ppm)
+    y, x = np.mgrid[0:H, 0:W]
+    g = np.sin(y * .35 + np.sin(x * .004) * 3 + rng.normal(0, .25, (H, 1))) * 5 + rng.normal(0, 3, (H, W))
+    I = Image.fromarray(np.clip(np.array((112, 62, 40)) + g[..., None], 0, 255).astype(np.uint8))
+    d = ImageDraw.Draw(I)
+    d.rectangle((6, 6, W - 7, H - 7), outline=(76, 40, 27), width=5)
+    text(d, (W * .58, H * .52), "Welcome to Airport in the Sky", font("seguisb.ttf", int(H * .50)), (50, 26, 19))
+    q = H * .30
+    c = (W * .105, H * .54)
+    d.ellipse((c[0] - q, c[1] - q, c[0] + q, c[1] + q), outline=(50, 26, 19), width=5)
+    d.line([(c[0] - q * 1.7, c[1] + q), (c[0] - q * .3, c[1] - q * .3), (c[0] + q * .3, c[1] + q * .3), (c[0] + q * .8, c[1] - q * .1), (c[0] + q * 1.7, c[1] + q)], fill=(50, 26, 19), width=6)
+    return I
+
+
+def fee_sign(w=.28, h=.42, ppm=560):
+    W, H = int(w * ppm), int(h * ppm)
+    I = Image.new("RGB", (W, H), (224, 230, 234))
+    d = ImageDraw.Draw(I)
+    d.rectangle((4, 4, W - 5, H - 5), outline=(38, 92, 150), width=4)
+    for i, (s, k) in enumerate((("LANDING", .135), ("FEE", .17), ("PAY IN", .12), ("TOWER", .135))):
+        text(d, (W / 2, H * (.17 + i * .215)), s, font("seguisb.ttf", int(H * k)), (34, 84, 142))
+    return I
+
+
 def main(out):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     for i in range(8):
         ceramic(i).save(out / f"deco{i}.png")
-    for f in (sign_airport, sign_bus, nature, mural, exhibit, flag):
+    for f in (sign_airport, sign_bus, nature, mural, exhibit, flag, gate_sign, fee_sign):
         f().save(out / f"{f.__name__}.png")
     island_map().save(out / "islandmap.png")
     hangar_front(out)

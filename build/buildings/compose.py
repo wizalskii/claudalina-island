@@ -83,10 +83,11 @@ def main(name, bake, out, texconv, nsize=2048, lsize=2048):
     g = lin(lit[..., :3])
     s = lit.shape[0]
     for u0, v0, u1, v1 in np.load(bake.parent / f"{name}_shared.npy"):   # copies must not glow because one of them sat near a lamp
-        g[max(0, int((1 - v1) * s) - 1):int((1 - v0) * s) + 2, max(0, int(u0 * s) - 1):int(u1 * s) + 2] = 0
+        g[max(0, int((1 - v1) * s) - 4):int((1 - v0) * s) + 5, max(0, int(u0 * s) - 4):int(u1 * s) + 5] = 0
     g = fill(g, lm) * GAIN
     g = cv2.resize(g, (lsize, lsize), interpolation=cv2.INTER_AREA)
-    tmp2 = bake / f"{name}_LIT.png"
+    tmp2 = bake / "composed" / f"{name}_LIT.png"          # own folder: on Windows this name equals the baked NAME_lit.png
+    tmp2.parent.mkdir(exist_ok=True)
     cv2.imwrite(str(tmp2), cv2.cvtColor((srgb(g) * 255 + .5).astype(np.uint8), cv2.COLOR_RGB2BGR))
     dds(tmp2, out, texconv, dither=True)
     print(f"{name}: used {m.mean():.0%}, mean colour {np.round(col[m > 0].mean(0) * 255).astype(int).tolist()}, shade {float(shade[m > 0].mean()):.2f}, "

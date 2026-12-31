@@ -1,0 +1,57 @@
+"""Where everything stands. E and N in metres (see geo.py); headings in degrees, 0 = as modelled; height above the ground."""
+import math
+
+import site_plan as site
+from geo import RWY_HDG
+
+# name, E, N, height of the model's zero level above the ground
+_B = [("terminal", 77, -203, .15), ("tower", 77, -203, .15), ("hangar", 75.5, -311.5, .15), ("workshop", 99.23, -334.81, .12),
+      ("ne_building", 159.62, -123.58, .55), ("shed_slope", 125.87, -161.80, .20), ("plant_box", 100.19, -187.99, 0),
+      ("leanto", 87.9, -332.0, 0), ("tank", 50.7, -333.8, .30), ("shelter", -240.98, 232.37, 0), ("flagpole", 68.8, -220.4, 0),
+      ("utility_pole", 92.2, -311.4, 0), ("gate", 52.5, -183.0, 0)]
+BUILDINGS = [(n, e, no) for n, e, no, _ in _B]
+
+CIRCLE = (81.1, 184.9)                                  # segmented circle with the windsock in its middle
+_MARKERS = [(75.9, 202.4), (84.2, 202.8), (90.6, 201.0), (95.6, 196.1), (98.9, 189.5), (99.1, 182.1), (96.4, 175.6), (92.6, 170.7), (86.1, 167.9),
+            (78.9, 167.0), (72.7, 169.2), (67.2, 174.0), (64.0, 180.0), (63.1, 186.8), (64.7, 192.8), (69.5, 198.8)]
+STANDS = [(352, 134), (366, 134), (381, 133), (395, 134), (405, 133), (420, 134), (438, 139),
+          (350, 168), (364, 169), (380, 169), (394, 170), (407, 171), (421, 170), (434, 169)]      # (s, t), noses towards the runway
+_FENCE = [(388, 237), (381, 243), (377.5, 252), (376, 262), (378, 280), (380, 295)]
+LIGHTS = 14.0                                           # runway lights stand this far from the painted centre line (estimated)
+
+
+def _along(path, step):
+    """Points every step metres along a line of (E, N) points, with the direction as a compass bearing."""
+    out, left = [], step / 2
+    for (x0, y0), (x1, y1) in zip(path, path[1:]):
+        d = math.hypot(x1 - x0, y1 - y0)
+        b = math.degrees(math.atan2(x1 - x0, y1 - y0))
+        while left <= d:
+            out.append((x0 + (x1 - x0) * left / d, y0 + (y1 - y0) * left / d, b))
+            left += step
+        left -= d
+    return out
+
+
+def objects():
+    """Every object of the pack: (name, E, N, heading, height above ground)."""
+    o = [(n, e, no, 0, h) for n, e, no, h in _B]
+    o.append(("slope_unit", 273.6, 163.4, RWY_HDG + 180, 0))
+    for e, n in _MARKERS:                               # long side along the circle
+        o.append(("marker", e, n, math.degrees(math.atan2(e - CIRCLE[0], n - CIRCLE[1])), 0))
+    f = [site.en(*p) for p in _FENCE]
+    o += [("fence", e, n, b - 90, 0) for e, n, b in _along(f, 2.4)]
+    o.append(("fence_end", *f[-1], 0, 0))
+    o += [("rocks", e, n, b - 90, 0) for e, n, b in _along([site.en(*p) for p in site.OVAL.exterior.coords], 2.2)]
+    for i in range(16):                                 # runway edge lights every 200 ft; the real ones are out of service
+        s = i * 914.33 / 15
+        for side in (-1, 1):
+            if side > 0 and any(a - 3 < s < b + 3 for a, b in ((271.5, 293), (492, 513.5))):
+                continue                                # concrete turn-offs
+            o.append(("edge_light", *site.en(s, site.centre(s) + side * LIGHTS), RWY_HDG, 0))
+    for s in (-2.0, 916.3):
+        o += [("end_light", *site.en(s, site.centre(s) + t), RWY_HDG, 0) for t in (-14, -12, -10.2, 10.2, 12, 14)]
+    for s, t in STANDS:                                 # two wing rings and a tail ring
+        o += [("tiedown", *site.en(s + a, t + b), RWY_HDG, 0) for a, b in ((-3, 0), (3, 0), (0, 5))]
+    o.append(("picnic", -240.98, 232.37, 38, 0))
+    return [(n, e, no, h % 360, z) for n, e, no, h, z in o]
